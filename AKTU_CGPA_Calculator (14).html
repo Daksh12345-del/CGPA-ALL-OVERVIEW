@@ -1,0 +1,3203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKTU CSE CGPA Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #030712;
+    --bg-card: #0d1117;
+    --bg-card2: #111827;
+    --border: rgba(6,182,212,0.18);
+    --cyan: #06b6d4;
+    --cyan-bright: #22d3ee;
+    --cyan-glow: rgba(6,182,212,0.35);
+    --purple: #8b5cf6;
+    --purple-glow: rgba(139,92,246,0.3);
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --text-muted: #94a3b8;
+    --font-display: 'Orbitron', monospace;
+    --font-body: 'Rajdhani', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== GRID BACKGROUND ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(6,182,212,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(6,182,212,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .page.active { display: flex; }
+
+  /* ===== LOGIN PAGE ===== */
+  #loginPage {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    flex-direction: column;
+  }
+
+  .login-glow {
+    position: fixed;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: pulseGlow 4s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%,100% { opacity: 0.6; transform: translate(-50%,-50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); }
+  }
+
+  .login-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 3.5rem;
+    width: 100%;
+    max-width: 520px;
+    position: relative;
+    box-shadow: 0 0 80px rgba(6,182,212,0.1), 0 0 0 1px rgba(6,182,212,0.08);
+    animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .logo-area {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .logo-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(139,92,246,0.2));
+    border: 2px solid var(--cyan);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: var(--cyan);
+    margin: 0 auto 1.2rem;
+    box-shadow: 0 0 30px rgba(6,182,212,0.2);
+  }
+
+  .logo-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(6,182,212,0.5);
+  }
+
+  .logo-sub {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+    font-weight: 500;
+  }
+
+  .form-group {
+    margin-bottom: 1.4rem;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .form-input {
+    width: 100%;
+    background: rgba(6,182,212,0.04);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s;
+    outline: none;
+  }
+
+  .form-input:focus {
+    border-color: var(--cyan);
+    background: rgba(6,182,212,0.08);
+    box-shadow: 0 0 0 3px rgba(6,182,212,0.1);
+  }
+
+  .form-input::placeholder { color: var(--text-dim); }
+
+  .btn-login {
+    width: 100%;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border: none;
+    border-radius: 12px;
+    padding: 1rem;
+    color: white;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-login::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .btn-login:hover::after { transform: translateX(100%); }
+  .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(6,182,212,0.3); }
+  .btn-login:active { transform: translateY(0); }
+
+  .err-msg {
+    color: var(--red);
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    display: none;
+  }
+
+  /* ===== MAIN APP ===== */
+  #appPage {
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: rgba(13,17,23,0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .h-logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, rgba(6,182,212,0.3), rgba(139,92,246,0.3));
+    border: 1px solid var(--cyan);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--cyan);
+  }
+
+  .h-logo-text {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--cyan);
+    letter-spacing: 1px;
+  }
+
+  .header-user {
+    display: flex; align-items: center; gap: 1rem;
+  }
+
+  .user-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(6,182,212,0.08);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 6px 16px 6px 8px;
+  }
+
+  .user-avatar {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .user-name { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+  .btn-logout {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    color: var(--red);
+    padding: 6px 14px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-logout:hover { background: rgba(239,68,68,0.2); }
+
+  /* HERO STATS BAR */
+  .stats-bar {
+    background: linear-gradient(135deg, rgba(6,182,212,0.06), rgba(139,92,246,0.06));
+    border-bottom: 1px solid var(--border);
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.6rem 1.2rem;
+  }
+
+  .stat-label { font-size: 0.75rem; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+  .stat-value { font-family: var(--font-display); font-size: 1.2rem; color: var(--cyan); }
+
+  /* MAIN LAYOUT */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr 300px;
+    flex: 1;
+    min-height: calc(100vh - 70px - 65px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--bg-card);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 70px;
+    height: calc(100vh - 70px);
+    overflow-y: auto;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .sidebar-title {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 0 1.5rem;
+    margin-bottom: 0.8rem;
+    font-weight: 600;
+  }
+
+  .sem-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    border-left: 3px solid transparent;
+    padding: 0.75rem 1.5rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .sem-btn:hover { background: rgba(6,182,212,0.05); color: var(--text); }
+  .sem-btn.active {
+    border-left-color: var(--cyan);
+    background: rgba(6,182,212,0.08);
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .sem-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    background: rgba(6,182,212,0.15);
+    color: var(--cyan);
+    border-radius: 4px;
+    padding: 2px 6px;
+  }
+
+  .sem-btn.active .sem-badge { background: var(--cyan); color: var(--bg-deep); }
+
+  /* CONTENT AREA */
+  .content-area {
+    padding: 2rem;
+    overflow-y: auto;
+  }
+
+  .sem-header {
+    margin-bottom: 2rem;
+  }
+
+  .sem-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--cyan);
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .sem-subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .live-sgpa-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(6,182,212,0.08);
+    border: 1px solid var(--cyan);
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    margin-top: 0.8rem;
+  }
+
+  .live-sgpa-label { font-size: 0.8rem; color: var(--text-muted); letter-spacing: 1px; }
+  .live-sgpa-val { font-family: var(--font-display); font-size: 1.2rem; color: var(--cyan); }
+
+  .subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .subject-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.3rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.4s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .subject-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .subject-card:hover { border-color: rgba(6,182,212,0.4); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(6,182,212,0.08); }
+  .subject-card:hover::before { transform: scaleX(1); }
+
+  .subject-card.filled { border-color: rgba(6,182,212,0.3); }
+  .subject-card.filled::before { transform: scaleX(1); }
+
+  .subj-code { font-family: var(--font-mono); font-size: 0.8rem; color: var(--cyan); font-weight: 500; }
+  .subj-type-badge {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .badge-theory { background: rgba(139,92,246,0.15); color: var(--purple); }
+  .badge-practical { background: rgba(16,185,129,0.15); color: var(--green); }
+  .badge-elective { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .badge-audit { background: rgba(100,116,139,0.15); color: var(--text-dim); }
+
+  .subj-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; gap: 8px; }
+
+  .subj-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.35rem;
+    line-height: 1.3;
+  }
+
+  .subj-credits {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 0.8rem;
+    font-family: var(--font-mono);
+  }
+
+  .marks-row { display: flex; align-items: center; gap: 8px; }
+
+  .marks-input {
+    flex: 1;
+    background: rgba(6,182,212,0.04);
+    border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 500;
+    outline: none;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .marks-input:focus {
+    border-color: var(--cyan);
+    background: rgba(6,182,212,0.08);
+    box-shadow: 0 0 0 3px rgba(6,182,212,0.1);
+  }
+
+  .marks-input.audit-input { opacity: 0.5; cursor: not-allowed; }
+
+  /* AUDIT PASS/FAIL BUTTONS */
+  .audit-pf-btn {
+    flex: 1;
+    background: rgba(100,116,139,0.1);
+    border: 1px solid rgba(100,116,139,0.25);
+    border-radius: 8px;
+    padding: 0.55rem 0.5rem;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .audit-pf-btn:hover { border-color: var(--cyan); color: var(--text); }
+  .audit-pass-active {
+    background: rgba(16,185,129,0.15) !important;
+    border-color: #10b981 !important;
+    color: #10b981 !important;
+    box-shadow: 0 0 10px rgba(16,185,129,0.2);
+  }
+  .audit-fail-active {
+    background: rgba(239,68,68,0.15) !important;
+    border-color: #ef4444 !important;
+    color: #ef4444 !important;
+    box-shadow: 0 0 10px rgba(239,68,68,0.15);
+  }
+  .audit-clear-btn {
+    flex: 0 0 36px !important;
+    font-size: 0.75rem !important;
+    padding: 0.55rem 0.3rem !important;
+    color: var(--text-dim) !important;
+  }
+
+  .grade-pill {
+    min-width: 48px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--bg-card2);
+    color: var(--text-dim);
+    transition: all 0.3s;
+  }
+
+  .grade-O { background: rgba(6,182,212,0.2); color: var(--cyan); }
+  .grade-Ap { background: rgba(139,92,246,0.2); color: var(--purple); }
+  .grade-A { background: rgba(99,102,241,0.2); color: #818cf8; }
+  .grade-Bp { background: rgba(16,185,129,0.2); color: var(--green); }
+  .grade-B { background: rgba(20,184,166,0.2); color: #2dd4bf; }
+  .grade-C { background: rgba(245,158,11,0.2); color: var(--yellow); }
+  .grade-F { background: rgba(239,68,68,0.2); color: var(--red); }
+
+  /* ELECTIVE SELECTOR */
+  .elective-select {
+    background: rgba(6,182,212,0.04);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 8px;
+    padding: 0.5rem 0.8rem;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    outline: none;
+    width: 100%;
+    margin-bottom: 0.8rem;
+    cursor: pointer;
+  }
+  .elective-select:focus { border-color: var(--cyan); }
+  .elective-select option { background: var(--bg-card2); color: var(--text); }
+
+  /* GRADING TABLE */
+  .grading-info {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .grading-title { font-size: 0.8rem; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.8rem; }
+
+  .grade-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+    font-size: 0.85rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .grade-row:last-child { border-bottom: none; }
+  .grade-range { color: var(--text-muted); font-family: var(--font-mono); }
+  .grade-letter { font-family: var(--font-mono); font-weight: 700; }
+  .grade-points { color: var(--text-dim); font-family: var(--font-mono); font-size: 0.8rem; }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    background: var(--bg-card);
+    border-left: 1px solid var(--border);
+    padding: 1.5rem;
+    position: sticky;
+    top: 70px;
+    height: calc(100vh - 70px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .panel-section {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem;
+  }
+
+  .panel-title {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  /* SGPA Gauge */
+  .sgpa-gauge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .gauge-ring {
+    width: 120px; height: 120px;
+    position: relative;
+  }
+
+  .gauge-ring svg { transform: rotate(-90deg); }
+
+  .gauge-bg { fill: none; stroke: rgba(6,182,212,0.1); stroke-width: 8; }
+  .gauge-fill { fill: none; stroke: url(#gaugeGrad); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(0.34,1.56,0.64,1); }
+
+  .gauge-value {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--cyan);
+    font-weight: 800;
+  }
+
+  .gauge-grade {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  /* CGPA TRACKER */
+  .sem-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .sem-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sem-label { font-size: 0.8rem; color: var(--text-muted); width: 60px; font-family: var(--font-mono); }
+
+  .sem-bar-wrap { flex: 1; background: rgba(6,182,212,0.08); border-radius: 4px; height: 6px; overflow: hidden; }
+
+  .sem-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+
+  .sem-val { font-family: var(--font-mono); font-size: 0.8rem; color: var(--cyan); width: 36px; text-align: right; }
+
+  .cgpa-big {
+    text-align: center;
+    padding: 0.5rem 0;
+  }
+
+  .cgpa-num {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    color: var(--cyan);
+    text-shadow: 0 0 30px rgba(6,182,212,0.4);
+    font-weight: 900;
+  }
+
+  .cgpa-label { font-size: 0.8rem; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; }
+
+  /* PERFORMANCE INSIGHT */
+  .insight-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .insight-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 0.5rem 0.7rem;
+    background: rgba(6,182,212,0.04);
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .insight-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+
+  /* EXPORT BTN */
+  .btn-export {
+    width: 100%;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border: none;
+    border-radius: 10px;
+    padding: 0.8rem;
+    color: white;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-export:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(6,182,212,0.25); }
+
+  .btn-analyse {
+    width: 100%;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    border: none;
+    border-radius: 10px;
+    padding: 0.8rem;
+    color: white;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 0.6rem;
+  }
+  .btn-analyse:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(245,158,11,0.3); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .main-layout { grid-template-columns: 220px 1fr; }
+    .right-panel { display: none; }
+  }
+
+  @media (max-width: 720px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+
+  /* GRADING TOOLTIP */
+  .tooltip-container { position: relative; }
+  .tooltip-trigger { cursor: help; }
+
+  /* ===== ANALYSER PAGE ===== */
+  #analyserPage { flex-direction: column; min-height: 100vh; }
+
+  .analyser-body {
+    padding: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* Settings bar */
+  .analyser-settings-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .asb-title {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .asb-inputs {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .asb-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .asb-field label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .asb-field input {
+    width: 56px;
+    background: rgba(6,182,212,0.08);
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
+
+  .asb-field span { font-size: 0.75rem; color: var(--text-dim); }
+
+  /* Fixed (non-editable) threshold display */
+  .asb-fixed {
+    border-color: rgba(6,182,212,0.25) !important;
+    background: rgba(6,182,212,0.04) !important;
+  }
+
+  .asb-credit-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .asb-fixed-val {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--cyan);
+    background: rgba(6,182,212,0.1);
+    border: 1px solid rgba(6,182,212,0.3);
+    border-radius: 8px;
+    padding: 3px 12px;
+    letter-spacing: 1px;
+  }
+
+  .asb-marks-label {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* Summary strip */
+  .analyser-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .as-card {
+    border-radius: 14px;
+    padding: 1.2rem;
+    text-align: center;
+    border: 1px solid transparent;
+  }
+
+  .as-danger { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
+  .as-warn   { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.25); }
+  .as-good   { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.25); }
+  .as-info   { background: rgba(6,182,212,0.08);  border-color: rgba(6,182,212,0.25); }
+
+  .as-num {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 900;
+  }
+  .as-danger .as-num { color: #ef4444; }
+  .as-warn .as-num   { color: #f59e0b; }
+  .as-good .as-num   { color: #10b981; }
+  .as-info .as-num   { color: #06b6d4; }
+
+  .as-lbl { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+
+  /* Section title */
+  .analyser-section-title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--text);
+    letter-spacing: 1px;
+    margin-bottom: 1.2rem;
+  }
+
+  /* Analyser cards */
+  .analyser-cards { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .no-weak-msg {
+    text-align: center;
+    color: var(--green);
+    font-size: 1.1rem;
+    padding: 3rem;
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 16px;
+    font-weight: 600;
+  }
+
+  /* Individual subject analysis card */
+  .weak-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 20px;
+    overflow: hidden;
+    animation: fadeIn 0.4s ease forwards;
+  }
+
+  .weak-card.borderline { border-color: rgba(245,158,11,0.3); }
+
+  .wc-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1.5rem 1.8rem 1rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .wc-left { flex: 1; }
+
+  .wc-code { font-family: var(--font-mono); font-size: 0.8rem; color: var(--cyan); margin-bottom: 4px; }
+  .wc-name { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .wc-sem  { font-size: 0.8rem; color: var(--text-muted); }
+
+  .wc-marks-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+
+  .wc-mark-pill {
+    text-align: center;
+    background: var(--bg-card2);
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    min-width: 80px;
+  }
+
+  .wc-mark-pill .mpl { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+  .wc-mark-pill .mpv { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; }
+  .mpv.low  { color: #ef4444; }
+  .mpv.border { color: #f59e0b; }
+  .mpv.need { color: #8b5cf6; }
+
+  .wc-gap-bar {
+    height: 6px;
+    background: rgba(239,68,68,0.15);
+    border-radius: 3px;
+    margin: 0 1.8rem 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .wc-gap-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444, #f59e0b);
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  /* Tabs */
+  .wc-tabs {
+    display: flex;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-card2);
+  }
+
+  .wc-tab {
+    flex: 1;
+    padding: 0.7rem;
+    background: none;
+    border: none;
+    border-right: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .wc-tab:last-child { border-right: none; }
+  .wc-tab:hover { background: rgba(6,182,212,0.06); color: var(--text); }
+  .wc-tab.active { background: rgba(6,182,212,0.1); color: var(--cyan); border-bottom: 2px solid var(--cyan); }
+
+  /* Tab content */
+  .wc-content { padding: 1.5rem 1.8rem; }
+
+  .wc-panel { display: none; }
+  .wc-panel.active { display: block; }
+
+  /* Theory panel */
+  .theory-text {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 1rem;
+  }
+
+  .theory-importance {
+    background: rgba(6,182,212,0.05);
+    border-left: 3px solid var(--cyan);
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .ti-title { font-size: 0.75rem; color: var(--cyan); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.5rem; font-weight: 700; }
+  .ti-list { list-style: none; }
+  .ti-list li { font-size: 0.9rem; color: var(--text-muted); padding: 3px 0; }
+  .ti-list li::before { content: "→ "; color: var(--cyan); }
+
+  /* Topics to focus */
+  .focus-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 0.8rem;
+  }
+
+  .focus-tag {
+    background: rgba(139,92,246,0.12);
+    border: 1px solid rgba(139,92,246,0.25);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    color: var(--purple);
+    font-weight: 600;
+  }
+
+  /* Improvement tips */
+  .improve-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+  .improve-item {
+    display: flex;
+    gap: 12px;
+    background: var(--bg-card2);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    align-items: flex-start;
+  }
+
+  .imp-num {
+    width: 24px; height: 24px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: white;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .imp-text { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+  .imp-text strong { color: var(--text); }
+
+  /* Video panel */
+  .video-section-note {
+    background: rgba(245,158,11,0.07);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    font-size: 0.82rem;
+    color: #f59e0b;
+    margin-bottom: 1rem;
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .video-card {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    transition: all 0.25s;
+    display: block;
+  }
+
+  .video-card:hover { border-color: var(--cyan); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(6,182,212,0.12); }
+
+  .vc-thumb {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(139,92,246,0.15));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    position: relative;
+  }
+
+  .vc-play {
+    position: absolute;
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .vc-info { padding: 0.8rem; }
+  .vc-channel { font-size: 0.7rem; color: var(--cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+  .vc-title { font-size: 0.85rem; color: var(--text); font-weight: 600; line-height: 1.3; }
+  .vc-desc { font-size: 0.75rem; color: var(--text-dim); margin-top: 4px; }
+
+  /* Chapters list */
+  .chapters-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+  .chapter-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    transition: all 0.2s;
+  }
+
+  .chapter-item:hover { border-color: rgba(6,182,212,0.35); background: rgba(6,182,212,0.04); }
+
+  .ch-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+
+  .ch-num {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 800; color: white;
+    flex-shrink: 0;
+  }
+
+  .ch-info { min-width: 0; }
+  .ch-name { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .ch-topics { font-size: 0.78rem; color: var(--text-dim); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .ch-video-btn {
+    flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.08));
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    padding: 7px 14px;
+    color: #f87171;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .ch-video-btn:hover {
+    background: rgba(239,68,68,0.25);
+    border-color: rgba(239,68,68,0.5);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239,68,68,0.15);
+  }
+
+  .wc-gap-bar { position: relative; }
+
+  @media (max-width: 768px) {
+    .chapter-item { flex-direction: column; align-items: flex-start; }
+    .ch-video-btn { width: 100%; text-align: center; }
+    .ch-topics { white-space: normal; }
+  }
+
+  /* ── MENU DRIVEN SUBJECT CARD ── */
+  .wc-menu-row {
+    display: flex; gap: 0; flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-card2);
+    overflow-x: auto;
+  }
+
+  .wc-menu-btn {
+    flex: 1; min-width: 120px;
+    padding: 0.75rem 0.6rem;
+    background: none; border: none;
+    border-right: 1px solid var(--border);
+    border-bottom: 3px solid transparent;
+    color: var(--text-muted); font-family: var(--font-body);
+    font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+    white-space: nowrap; letter-spacing: 0.3px;
+  }
+  .wc-menu-btn:last-child { border-right: none; }
+  .wc-menu-btn:hover { background: rgba(6,182,212,0.05); color: var(--text); }
+  .wc-menu-btn.active { background: rgba(6,182,212,0.09); color: var(--cyan); border-bottom-color: var(--cyan); }
+
+  .wc-panel-body { padding: 1.5rem 1.8rem; }
+  .wc-panel { display: none; }
+  .wc-panel.active { display: block; }
+
+  /* WHY panel */
+  .why-intro { font-size: 0.95rem; color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+  .why-box {
+    background: rgba(6,182,212,0.05); border-left: 3px solid var(--cyan);
+    border-radius: 0 10px 10px 0; padding: 1rem 1.2rem; margin-bottom: 1rem;
+  }
+  .why-box-title { font-size: 0.7rem; color: var(--cyan); letter-spacing: 2px; font-weight: 700; margin-bottom: 0.6rem; text-transform: uppercase; }
+  .why-list { list-style: none; }
+  .why-list li { font-size: 0.9rem; color: var(--text-muted); padding: 3px 0; }
+  .why-list li::before { content: "→ "; color: var(--cyan); }
+
+  /* UNITS panel */
+  .units-grid { display: flex; flex-direction: column; gap: 0.8rem; }
+  .unit-card {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; transition: border-color 0.2s;
+  }
+  .unit-card:hover { border-color: rgba(6,182,212,0.3); }
+  .unit-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 1.1rem; cursor: pointer; gap: 1rem;
+    user-select: none;
+  }
+  .unit-header:hover { background: rgba(6,182,212,0.04); }
+  .unit-left { display: flex; align-items: center; gap: 12px; }
+  .unit-num {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 0.75rem; font-weight: 900; color: white;
+  }
+  .unit-title-text { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+  .unit-subtitle { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+  .unit-arrow { color: var(--text-dim); font-size: 0.8rem; transition: transform 0.2s; flex-shrink: 0; }
+  .unit-card.open .unit-arrow { transform: rotate(90deg); color: var(--cyan); }
+
+  .unit-body {
+    display: none; padding: 0 1.1rem 1rem 1.1rem;
+    border-top: 1px solid var(--border);
+  }
+  .unit-card.open .unit-body { display: block; }
+
+  .topic-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem; }
+  .topic-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: rgba(6,182,212,0.03); border: 1px solid rgba(6,182,212,0.08);
+    border-radius: 8px; padding: 0.6rem 0.8rem;
+    font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;
+  }
+  .topic-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); flex-shrink: 0; margin-top: 5px; }
+
+  .unit-vid-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 0.8rem;
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.28);
+    border-radius: 8px; padding: 7px 16px;
+    color: #f87171; font-size: 0.8rem; font-weight: 700;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .unit-vid-btn:hover { background: rgba(239,68,68,0.2); transform: translateY(-1px); }
+
+  /* TIPS panel */
+  .tips-grid { display: flex; flex-direction: column; gap: 0.75rem; }
+  .tip-row {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--bg-card2); border-radius: 10px; padding: 0.85rem 1rem;
+  }
+  .tip-num {
+    width: 24px; height: 24px; flex-shrink: 0; margin-top: 1px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.68rem; font-weight: 800; color: white;
+  }
+  .tip-txt { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+  .tip-txt strong { color: var(--text); }
+
+  .target-box-new {
+    margin-top: 1.2rem;
+    background: linear-gradient(135deg,rgba(6,182,212,0.06),rgba(139,92,246,0.06));
+    border: 1px solid rgba(6,182,212,0.2); border-radius: 12px;
+    padding: 1rem 1.2rem;
+  }
+  .tbn-title { font-size: 0.68rem; color: var(--cyan); letter-spacing: 2px; font-weight: 700; margin-bottom: 6px; }
+  .tbn-text  { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+  @media(max-width:600px){ .wc-menu-btn { min-width: 90px; font-size:0.72rem; padding:0.6rem 0.4rem; } }
+
+  /* ===== CGPA PICTOGRAPH ===== */
+  .cgpa-pictograph-section {
+    background: var(--bg-card);
+    border-top: 2px solid rgba(6,182,212,0.2);
+    padding: 3rem 2rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cgpa-pictograph-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), transparent);
+  }
+
+  .picto-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .picto-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--cyan);
+    letter-spacing: 4px;
+    text-shadow: 0 0 30px rgba(6,182,212,0.4);
+  }
+
+  .picto-sub {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  .picto-cgpa-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+
+  .picto-cgpa-ring-wrap {
+    filter: drop-shadow(0 0 30px rgba(6,182,212,0.3));
+  }
+
+  .picto-cgpa-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .picto-stat-card {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.5rem;
+    min-width: 180px;
+    transition: border-color 0.3s;
+  }
+
+  .picto-stat-card:hover { border-color: var(--cyan); }
+
+  .ps-label { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .ps-val { font-family: var(--font-display); font-size: 1.6rem; color: var(--cyan); font-weight: 800; }
+  .ps-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+  /* BAR CHART */
+  .picto-bars-wrap {
+    max-width: 800px;
+    margin: 0 auto 2.5rem;
+  }
+
+  .picto-bars-title {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 1.2rem;
+    font-weight: 700;
+  }
+
+  .picto-bars {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    align-items: flex-end;
+    gap: 10px;
+    height: 160px;
+    padding: 0 4px;
+    border-bottom: 1px solid rgba(6,182,212,0.15);
+  }
+
+  .picto-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    height: 100%;
+  }
+
+  .picto-bar-val {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--cyan);
+    font-weight: 500;
+  }
+
+  .picto-bar {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+    position: relative;
+    min-height: 4px;
+    transition: height 1s cubic-bezier(0.34,1.56,0.64,1);
+    cursor: pointer;
+  }
+
+  .picto-bar:hover { opacity: 0.8; }
+
+  .picto-bars-xaxis {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+    padding: 6px 4px 0;
+    text-align: center;
+  }
+
+  .picto-bars-xaxis span {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  /* GRADE DISTRIBUTION */
+  .picto-icons-section {
+    max-width: 700px;
+    margin: 0 auto 2.5rem;
+  }
+
+  .picto-icons-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    justify-content: center;
+  }
+
+  .picto-grade-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.4rem;
+    min-width: 90px;
+    transition: all 0.2s;
+  }
+
+  .picto-grade-block:hover { border-color: var(--cyan); transform: translateY(-3px); }
+
+  .pgb-grade { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; }
+  .pgb-count { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: var(--text); }
+  .pgb-icons { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; max-width: 60px; }
+  .pgb-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .pgb-label { font-size: 0.7rem; color: var(--text-dim); letter-spacing: 1px; }
+
+  /* STARS / JOURNEY */
+  .picto-stars-section {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .picto-stars-row {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .journey-card {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+    min-width: 110px;
+    flex: 1;
+    transition: all 0.3s;
+  }
+
+  .journey-card.done { border-color: rgba(6,182,212,0.4); }
+  .journey-card.active-sem { border-color: var(--cyan); box-shadow: 0 0 20px rgba(6,182,212,0.15); }
+
+  .jc-sem { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; }
+  .jc-icon { font-size: 1.6rem; margin: 4px 0; }
+  .jc-sgpa { font-family: var(--font-display); font-size: 0.95rem; color: var(--cyan); font-weight: 700; }
+  .jc-grade { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+  /* MOBILE BOTTOM NAV */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    padding: 0.8rem 1rem;
+    z-index: 100;
+    overflow-x: auto;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 720px) {
+    .mobile-nav { display: flex; }
+    body { padding-bottom: 70px; }
+  }
+
+  .mobile-sem-btn {
+    flex-shrink: 0;
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .mobile-sem-btn.active {
+    background: rgba(6,182,212,0.15);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* FLOATING CGPA */
+  .floating-cgpa {
+    display: none;
+    position: fixed;
+    top: 80px; right: 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--cyan);
+    border-radius: 12px;
+    padding: 0.8rem 1.2rem;
+    z-index: 99;
+    box-shadow: 0 4px 20px rgba(6,182,212,0.2);
+  }
+
+  @media (max-width: 1100px) { .floating-cgpa { display: block; } }
+
+  .fc-label { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; }
+  .fc-val { font-family: var(--font-display); font-size: 1.4rem; color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="page active" id="loginPage">
+  <div class="login-glow"></div>
+  <div class="login-card">
+    <div class="logo-area">
+      <div class="logo-icon">AK</div>
+      <div class="logo-title">AKTU CGPA</div>
+      <div class="logo-sub">CGPA &amp; SGPA CALCULATOR · CSE</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" type="text" id="inp-name" placeholder="Enter your full name" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Gmail Address</label>
+      <input class="form-input" type="email" id="inp-email" placeholder="yourname@gmail.com" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">College Name</label>
+      <input class="form-input" type="text" id="inp-college" placeholder="e.g. ABES Engineering College" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">University Name</label>
+      <input class="form-input" type="text" id="inp-university" placeholder="e.g. Dr. A.P.J. Abdul Kalam Technical University" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">University Roll Number</label>
+      <input class="form-input" type="text" id="inp-roll" placeholder="e.g. 2300100300001" />
+    </div>
+    <div class="err-msg" id="login-err">Please fill in all fields.</div>
+    <button class="btn-login" onclick="doLogin()">LAUNCH CALCULATOR →</button>
+  </div>
+</div>
+
+<!-- ===== APP PAGE ===== -->
+<div class="page" id="appPage">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">
+      <div class="h-logo-icon">AK</div>
+      <div class="h-logo-text">AKTU CSE CGPA</div>
+    </div>
+    <div class="header-user">
+      <div class="user-badge">
+        <div class="user-avatar" id="user-av">U</div>
+        <div class="user-name" id="user-nm">Student</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Floating CGPA (visible on medium screens) -->
+  <div class="floating-cgpa">
+    <div class="fc-label">CGPA</div>
+    <div class="fc-val" id="fc-cgpa">0.00</div>
+  </div>
+
+  <!-- Main layout -->
+  <div class="main-layout">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-title">Semesters</div>
+      <div id="sidebar-sems"></div>
+    </nav>
+
+    <!-- Content -->
+    <main class="content-area" id="content-area">
+      <!-- Rendered by JS -->
+    </main>
+
+    <!-- Right Panel -->
+    <aside class="right-panel">
+      <!-- Live SGPA -->
+      <div class="panel-section">
+        <div class="panel-title">Live SGPA</div>
+        <div class="sgpa-gauge">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 120 120" width="120" height="120">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#06b6d4"/>
+                  <stop offset="100%" stop-color="#8b5cf6"/>
+                </linearGradient>
+              </defs>
+              <circle class="gauge-bg" cx="60" cy="60" r="52" />
+              <circle class="gauge-fill" id="gauge-fill" cx="60" cy="60" r="52"
+                stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+            </svg>
+            <div class="gauge-value" id="panel-sgpa">0.00</div>
+          </div>
+          <div class="gauge-grade" id="panel-grade">–</div>
+        </div>
+      </div>
+
+      <!-- CGPA Summary -->
+      <div class="panel-section">
+        <div class="panel-title">CGPA Overview</div>
+        <div class="cgpa-big">
+          <div class="cgpa-num" id="panel-cgpa">0.00</div>
+          <div class="cgpa-label">Cumulative GPA</div>
+        </div>
+        <div class="sem-list" id="sem-bars"></div>
+      </div>
+
+      <!-- Grading -->
+      <div class="panel-section">
+        <div class="panel-title">Grading System</div>
+        <div class="grade-row">
+          <span class="grade-range">90 – 100</span>
+          <span class="grade-letter grade-O">A+</span>
+          <span class="grade-points">10 pts</span>
+        </div>
+        <div class="grade-row">
+          <span class="grade-range">80 – 89</span>
+          <span class="grade-letter grade-Ap">A</span>
+          <span class="grade-points">9 pts</span>
+        </div>
+        <div class="grade-row">
+          <span class="grade-range">70 – 79</span>
+          <span class="grade-letter grade-A">B+</span>
+          <span class="grade-points">8 pts</span>
+        </div>
+        <div class="grade-row">
+          <span class="grade-range">60 – 69</span>
+          <span class="grade-letter grade-Bp">B</span>
+          <span class="grade-points">7 pts</span>
+        </div>
+        <div class="grade-row">
+          <span class="grade-range">50 – 59</span>
+          <span class="grade-letter grade-B">C</span>
+          <span class="grade-points">6 pts</span>
+        </div>
+        <div class="grade-row">
+          <span class="grade-range">40 – 49</span>
+          <span class="grade-letter grade-C">D</span>
+          <span class="grade-points">5 pts</span>
+        </div>
+        <div class="grade-row">
+          <span class="grade-range">&lt; 40</span>
+          <span class="grade-letter grade-F">F</span>
+          <span class="grade-points">0 pts</span>
+        </div>
+      </div>
+
+      <!-- Performance Insight -->
+      <div class="panel-section">
+        <div class="panel-title">Performance Insight</div>
+        <div class="insight-list" id="insight-list">
+          <div class="insight-item">
+            <div class="insight-dot" style="background:#64748b"></div>
+            Enter marks to see your performance insights…
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-export" onclick="exportReport()">⬇ EXPORT REPORT</button>
+      <button class="btn-analyse" onclick="openAnalyser()">🔍 ANALYSE RESULT</button>
+    </aside>
+  </div>
+
+  <!-- CGPA PICTOGRAPH (inside appPage) -->
+  <div class="cgpa-pictograph-section" id="cgpa-pictograph">
+    <div class="picto-header">
+      <div class="picto-title">CGPA VISUAL REPORT</div>
+      <div class="picto-sub">Semester-wise Academic Performance Overview</div>
+    </div>
+    <div class="picto-cgpa-main">
+      <div class="picto-cgpa-ring-wrap">
+        <svg viewBox="0 0 200 200" width="200" height="200">
+          <defs>
+            <linearGradient id="bigGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#06b6d4"/>
+              <stop offset="50%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="85" fill="none" stroke="rgba(6,182,212,0.08)" stroke-width="14"/>
+          <circle cx="100" cy="100" r="85" fill="none" stroke="url(#bigGaugeGrad)"
+            stroke-width="14" stroke-linecap="round"
+            stroke-dasharray="534" stroke-dashoffset="534"
+            id="big-gauge-fill" transform="rotate(-90 100 100)"
+            style="transition: stroke-dashoffset 1.2s cubic-bezier(0.34,1.56,0.64,1)"/>
+          <text x="100" y="90" text-anchor="middle" fill="#06b6d4" font-family="Orbitron,monospace" font-size="32" font-weight="900" id="big-cgpa-text">0.00</text>
+          <text x="100" y="112" text-anchor="middle" fill="#64748b" font-family="Rajdhani,sans-serif" font-size="13" letter-spacing="3">CGPA</text>
+          <text x="100" y="132" text-anchor="middle" fill="#94a3b8" font-family="Rajdhani,sans-serif" font-size="11" id="big-cgpa-grade">–</text>
+        </svg>
+      </div>
+      <div class="picto-cgpa-stats">
+        <div class="picto-stat-card">
+          <div class="ps-label">Best Semester</div>
+          <div class="ps-val" id="ps-best-val">–</div>
+          <div class="ps-sub" id="ps-best-sem">–</div>
+        </div>
+        <div class="picto-stat-card">
+          <div class="ps-label">Trend</div>
+          <div class="ps-val" id="ps-trend-val">–</div>
+          <div class="ps-sub" id="ps-trend-sub">–</div>
+        </div>
+        <div class="picto-stat-card">
+          <div class="ps-label">Sems Done</div>
+          <div class="ps-val" id="ps-sems-val">0/8</div>
+          <div class="ps-sub">semesters</div>
+        </div>
+      </div>
+    </div>
+    <div class="picto-bars-wrap">
+      <div class="picto-bars-title">Semester-wise SGPA Bar Chart</div>
+      <div class="picto-bars" id="picto-bars"></div>
+      <div class="picto-bars-xaxis">
+        <span>Sem 1</span><span>Sem 2</span><span>Sem 3</span><span>Sem 4</span>
+        <span>Sem 5</span><span>Sem 6</span><span>Sem 7</span><span>Sem 8</span>
+      </div>
+    </div>
+    <div class="picto-icons-section">
+      <div class="picto-bars-title">Grade Distribution (All Subjects)</div>
+      <div class="picto-icons-grid" id="picto-grade-dist"></div>
+    </div>
+    <div class="picto-stars-section">
+      <div class="picto-bars-title">Academic Journey — Semester Progress</div>
+      <div class="picto-stars-row" id="picto-stars"></div>
+    </div>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <div class="mobile-nav" id="mobile-nav"></div>
+
+  </div><!-- end appPage -->
+
+<!-- ===== ANALYSER PAGE ===== -->
+<div class="page" id="analyserPage">
+  <div class="header">
+    <div class="header-logo">
+      <div class="h-logo-icon">🔍</div>
+      <div>
+        <div class="h-logo-text">RESULT ANALYSER</div>
+        <div style="font-size:0.65rem;color:var(--text-dim);letter-spacing:1px;">AKTU CSE · Weak Subject Detector</div>
+      </div>
+    </div>
+    <div class="header-user">
+      <button class="btn-logout" onclick="closeAnalyser()" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);color:var(--cyan);">← Back to Calculator</button>
+    </div>
+  </div>
+
+  <div class="analyser-body">
+
+    <!-- THRESHOLD STRIP - FIXED -->
+    <div class="analyser-settings-bar">
+      <div class="asb-title">📌 Minimum Marks Required (Fixed · Cannot be Changed)</div>
+      <div class="asb-inputs">
+        <div class="asb-field asb-fixed"><span class="asb-credit-label">4-Credit</span><span class="asb-fixed-val">35</span><span class="asb-marks-label">min marks</span></div>
+        <div class="asb-field asb-fixed"><span class="asb-credit-label">3-Credit</span><span class="asb-fixed-val">40</span><span class="asb-marks-label">min marks</span></div>
+        <div class="asb-field asb-fixed"><span class="asb-credit-label">2-Credit</span><span class="asb-fixed-val">45</span><span class="asb-marks-label">min marks</span></div>
+        <div class="asb-field asb-fixed"><span class="asb-credit-label">1-Credit</span><span class="asb-fixed-val">50</span><span class="asb-marks-label">min marks</span></div>
+      </div>
+    </div>
+
+    <!-- SUMMARY STRIP -->
+    <div class="analyser-summary" id="analyser-summary">
+      <div class="as-card as-danger"><div class="as-num" id="as-weak">0</div><div class="as-lbl">Below Threshold</div></div>
+      <div class="as-card as-warn"><div class="as-num" id="as-border">0</div><div class="as-lbl">Borderline (within +5)</div></div>
+      <div class="as-card as-good"><div class="as-num" id="as-strong">0</div><div class="as-lbl">Strong Subjects</div></div>
+      <div class="as-card as-info"><div class="as-num" id="as-gain">+0.00</div><div class="as-lbl">Potential CGPA Gain</div></div>
+    </div>
+
+    <!-- WEAK SUBJECTS -->
+    <div class="analyser-section-title" id="weak-title">📉 Subjects Needing Improvement</div>
+    <div class="analyser-cards" id="analyser-cards">
+      <div class="no-weak-msg">🎉 All subjects are above your thresholds! Great work.</div>
+    </div>
+
+  </div>
+</div>
+<script>
+// ========================
+// DATA
+// ========================
+const GRADING = [
+  { min: 90, max: 100, grade: 'A+', points: 10, cls: 'grade-O' },
+  { min: 80, max: 89,  grade: 'A',  points: 9,  cls: 'grade-Ap' },
+  { min: 70, max: 79,  grade: 'B+', points: 8,  cls: 'grade-A' },
+  { min: 60, max: 69,  grade: 'B',  points: 7,  cls: 'grade-Bp' },
+  { min: 50, max: 59,  grade: 'C',  points: 6,  cls: 'grade-B' },
+  { min: 40, max: 49,  grade: 'D',  points: 5,  cls: 'grade-C' },
+  { min: 0,  max: 39,  grade: 'F',  points: 0,  cls: 'grade-F' },
+];
+
+function getGrade(marks) {
+  if (marks === '' || marks === null || marks === undefined) return null;
+  const m = parseFloat(marks);
+  if (isNaN(m) || m < 0 || m > 100) return null;
+  return GRADING.find(g => m >= g.min && m <= g.max) || GRADING[GRADING.length - 1];
+}
+
+const SEMESTERS = [
+  {
+    sem: 1, label: 'Semester I', totalCredits: 22,
+    subjects: [
+      { code: 'BAS101/102', name: 'Engineering Physics / Chemistry', type: 'Theory', credits: 4, audit: false },
+      { code: 'BAS103', name: 'Engineering Mathematics-I', type: 'Theory', credits: 4, audit: false },
+      { code: 'BEE101/BEC101', name: 'Fundamentals of Electrical / Electronics Engg.', type: 'Theory', credits: 3, audit: false },
+      { code: 'BCS101/BME101', name: 'Programming for Problem Solving / Mech. Engg.', type: 'Theory', credits: 3, audit: false },
+      { code: 'BAS104/105', name: 'Environment & Ecology / Soft Skills', type: 'Theory', credits: 3, audit: false },
+      { code: 'BAS151/152', name: 'Engineering Physics / Chemistry Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BEE151/BEC151', name: 'Basic Electrical / Electronics Engg. Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS151/BAS155', name: 'Programming / English Language Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCE151/BWS151', name: 'Engineering Graphics / Workshop Lab', type: 'Practical', credits: 2, audit: false },
+    ]
+  },
+  {
+    sem: 2, label: 'Semester II', totalCredits: 22,
+    subjects: [
+      { code: 'BAS202/201', name: 'Engineering Chemistry / Physics', type: 'Theory', credits: 4, audit: false },
+      { code: 'BAS203', name: 'Engineering Mathematics-II', type: 'Theory', credits: 4, audit: false },
+      { code: 'BEC201/BEE201', name: 'Fundamentals of Electronics / Electrical Engg.', type: 'Theory', credits: 3, audit: false },
+      { code: 'BME201/BCS201', name: 'Fundamentals of Mech. / Programming for Problem Solving', type: 'Theory', credits: 3, audit: false },
+      { code: 'BAS205/204', name: 'Soft Skills / Environment & Ecology', type: 'Theory', credits: 3, audit: false },
+      { code: 'BAS252/251', name: 'Engineering Chemistry / Physics Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BEC251/BEE251', name: 'Basic Electronics / Electrical Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BAS255/BCS251', name: 'English Language / Programming Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BWS251/BCE251', name: 'Workshop / Engineering Graphics Lab', type: 'Practical', credits: 2, audit: false },
+      { code: 'BVA251/252', name: 'Sports & Yoga / NSS', type: 'Audit', credits: 0, audit: true },
+    ]
+  },
+  {
+    sem: 3, label: 'Semester III', totalCredits: 25,
+    subjects: [
+      { code: 'BCS301', name: 'Data Structure', type: 'Theory', credits: 4, audit: false },
+      { code: 'BCS302', name: 'Computer Organization and Architecture', type: 'Theory', credits: 4, audit: false },
+      { code: 'BCS303', name: 'Discrete Structures & Theory of Logic', type: 'Theory', credits: 3, audit: false },
+      { code: 'BOE3**/BAS303', name: 'Science Based Open Elective / Maths-III', type: 'Elective', credits: 4, audit: false },
+      { code: 'BVE301/BAS301', name: 'Universal Human Values / Technical Communication', type: 'Theory', credits: 3, audit: false },
+      { code: 'BCC301/302', name: 'Cyber Security / Python Programming', type: 'Elective', credits: 2, audit: false },
+      { code: 'BCS351', name: 'Data Structure Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS352', name: 'COA Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS353', name: 'Web Designing Workshop', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCC351', name: 'Internship / Mini Project', type: 'Practical', credits: 2, audit: false },
+    ]
+  },
+  {
+    sem: 4, label: 'Semester IV', totalCredits: 23,
+    subjects: [
+      { code: 'BCS401', name: 'Operating System', type: 'Theory', credits: 4, audit: false },
+      { code: 'BCS402', name: 'Theory of Automata & Formal Languages', type: 'Theory', credits: 4, audit: false },
+      { code: 'BCS403', name: 'Object Oriented Programming with Java', type: 'Theory', credits: 3, audit: false },
+      { code: 'BAS403/BOE4**', name: 'BSC Maths / Open Elective', type: 'Elective', credits: 4, audit: false },
+      { code: 'BAS401/BVE401', name: 'Technical Communication / Universal Human Values', type: 'Theory', credits: 3, audit: false },
+      { code: 'BCC402/401', name: 'Python Programming / Cyber Security', type: 'Elective', credits: 2, audit: false },
+      { code: 'BCS451', name: 'Operating System Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS452', name: 'Java OOP Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS453', name: 'Cyber Security Workshop', type: 'Practical', credits: 1, audit: false },
+      { code: 'BVE451/452', name: 'Sports & Yoga-II / NSS-II', type: 'Audit', credits: 0, audit: true },
+    ]
+  },
+  {
+    sem: 5, label: 'Semester V', totalCredits: 23,
+    subjects: [
+      { code: 'BCS501', name: 'Database Management System', type: 'Theory', credits: 4, audit: false },
+      { code: 'BCS502', name: 'Web Technology', type: 'Theory', credits: 4, audit: false },
+      { code: 'BCS503', name: 'Design and Analysis of Algorithm', type: 'Theory', credits: 4, audit: false },
+      {
+        code: 'Dept. Elective-I', name: 'Departmental Elective I', type: 'Elective', credits: 3, audit: false,
+        options: [
+          'BCS051 - Statistical Computing',
+          'BCS052 - Data Analytics',
+          'BCS053 - Computer Graphics',
+          'BCS054 - OO System Design with C++',
+        ]
+      },
+      {
+        code: 'Dept. Elective-II', name: 'Departmental Elective II', type: 'Elective', credits: 3, audit: false,
+        options: [
+          'BCS055 - Machine Learning Techniques',
+          'BCS056 - Application of Soft Computing',
+          'BCS057 - Image Processing',
+          'BCS058 - Data Warehousing & Mining',
+        ]
+      },
+      { code: 'BNC501/502', name: 'Constitution of India / Indian Knowledge', type: 'Audit', credits: 0, audit: true },
+      { code: 'BCS551', name: 'DBMS Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS552', name: 'Web Technology Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS553', name: 'DAA Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS554', name: 'Mini Project / Internship', type: 'Practical', credits: 2, audit: false },
+    ]
+  },
+  {
+    sem: 6, label: 'Semester VI', totalCredits: 21,
+    subjects: [
+      { code: 'BCS601', name: 'Software Engineering', type: 'Theory', credits: 4, audit: false },
+      { code: 'BCS602', name: 'Compiler Design', type: 'Theory', credits: 4, audit: false },
+      { code: 'BCS603', name: 'Computer Networks', type: 'Theory', credits: 4, audit: false },
+      {
+        code: 'Dept. Elective-III', name: 'Departmental Elective III', type: 'Elective', credits: 3, audit: false,
+        options: [
+          'BCS061 - Big Data',
+          'BCS062 - Augmented & Virtual Reality',
+          'BCS063 - Blockchain Architecture Design',
+          'BCS064 - Data Compression',
+        ]
+      },
+      {
+        code: 'Open Elective-I', name: 'Open Elective I', type: 'Elective', credits: 3, audit: false,
+        options: [
+          'BOE067 - Basics of DBMS',
+          'BOE068 - Software Project Management',
+        ]
+      },
+      { code: 'BNC601/602', name: 'Constitution of India / Indian Knowledge-II', type: 'Audit', credits: 0, audit: true },
+      { code: 'BCS651', name: 'Software Engineering Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS652', name: 'Compiler Design Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS653', name: 'Computer Networks Lab', type: 'Practical', credits: 1, audit: false },
+    ]
+  },
+  {
+    sem: 7, label: 'Semester VII', totalCredits: 19,
+    subjects: [
+      { code: 'BCS701', name: 'Artificial Intelligence', type: 'Theory', credits: 3, audit: false },
+      {
+        code: 'Dept. Elective-IV', name: 'Departmental Elective IV', type: 'Elective', credits: 3, audit: false,
+        options: [
+          'BCS070 - Internet of Things',
+          'BCS071 - Cloud Computing',
+          'BCS072 - Cryptography & Network Security',
+          'BCS073 - Design & Development of Applications',
+        ]
+      },
+      { code: 'BOEM-OE2', name: 'Open Elective II (MOOCs)', type: 'Elective', credits: 3, audit: false },
+      { code: 'BCS751', name: 'Artificial Intelligence Lab', type: 'Practical', credits: 1, audit: false },
+      { code: 'BCS752', name: 'Mini Project / Internship', type: 'Practical', credits: 2, audit: false },
+      { code: 'BCS753', name: 'Project-I', type: 'Practical', credits: 5, audit: false },
+      { code: 'BCS754', name: 'Startup & Entrepreneurial Activity', type: 'Practical', credits: 2, audit: false },
+    ]
+  },
+  {
+    sem: 8, label: 'Semester VIII', totalCredits: 16,
+    subjects: [
+      { code: 'BOEM-OE3', name: 'Open Elective III (MOOCs)', type: 'Elective', credits: 3, audit: false },
+      { code: 'BOEM-OE4', name: 'Open Elective IV (MOOCs)', type: 'Elective', credits: 3, audit: false },
+      { code: 'BCS851', name: 'Project-II (Major Project)', type: 'Practical', credits: 10, audit: false },
+    ]
+  }
+];
+
+// ========================
+// STATE
+// ========================
+let currentSem = 0;
+let marksData = {}; // marksData[semIdx][subjIdx] = marks value
+let electiveChoices = {}; // electiveChoices[semIdx][subjIdx] = choice string
+
+SEMESTERS.forEach((s, si) => {
+  marksData[si] = {};
+  electiveChoices[si] = {};
+});
+
+// ========================
+// LOGIN
+// ========================
+function doLogin() {
+  const name = document.getElementById('inp-name').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  const college = document.getElementById('inp-college').value.trim();
+  const university = document.getElementById('inp-university').value.trim();
+  const roll = document.getElementById('inp-roll').value.trim();
+  const err = document.getElementById('login-err');
+
+  if (!name || !email || !college || !university || !roll) {
+    err.style.display = 'block';
+    err.textContent = 'Please fill in all fields.';
+    return;
+  }
+  if (!email.includes('@')) {
+    err.style.display = 'block';
+    err.textContent = 'Please enter a valid email.';
+    return;
+  }
+
+  localStorage.setItem('aktu_user', JSON.stringify({ name, email, college, university, roll }));
+  initApp({ name, email, college, university, roll });
+}
+
+function doLogout() {
+  localStorage.removeItem('aktu_user');
+  localStorage.removeItem('aktu_marks');
+  document.getElementById('loginPage').classList.add('active');
+  document.getElementById('appPage').classList.remove('active');
+}
+
+// ========================
+// APP INIT
+// ========================
+function initApp(user) {
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('appPage').classList.add('active');
+
+  document.getElementById('user-nm').textContent = user.name;
+  document.getElementById('user-av').textContent = user.name[0].toUpperCase();
+
+  // Load saved marks
+  const saved = localStorage.getItem('aktu_marks');
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      marksData = d.marks || marksData;
+      electiveChoices = d.electives || electiveChoices;
+    } catch(e) {}
+  }
+
+  buildSidebar();
+  buildMobileNav();
+  renderSemester(0);
+  updatePanels();
+}
+
+function buildSidebar() {
+  const sb = document.getElementById('sidebar-sems');
+  sb.innerHTML = SEMESTERS.map((s, i) => `
+    <button class="sem-btn ${i === 0 ? 'active' : ''}" onclick="switchSem(${i})" id="sb-${i}">
+      ${s.label}
+      <span class="sem-badge">${s.totalCredits}cr</span>
+    </button>
+  `).join('');
+}
+
+function buildMobileNav() {
+  const mn = document.getElementById('mobile-nav');
+  mn.innerHTML = SEMESTERS.map((s, i) => `
+    <button class="mobile-sem-btn ${i === 0 ? 'active' : ''}" onclick="switchSem(${i})" id="mn-${i}">Sem ${s.sem}</button>
+  `).join('');
+}
+
+function switchSem(idx) {
+  currentSem = idx;
+  document.querySelectorAll('.sem-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.mobile-sem-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  renderSemester(idx);
+  updatePanels();
+}
+
+// ========================
+// RENDER SEMESTER
+// ========================
+function renderSemester(si) {
+  const sem = SEMESTERS[si];
+  const sgpa = calcSGPA(si);
+
+  const content = document.getElementById('content-area');
+  content.innerHTML = `
+    <div class="sem-header">
+      <div class="sem-title">${sem.label}</div>
+      <div class="sem-subtitle">AKTU B.Tech CSE · Total Credits: ${sem.totalCredits}</div>
+      <div class="live-sgpa-mini">
+        <span class="live-sgpa-label">LIVE SGPA</span>
+        <span class="live-sgpa-val" id="live-sgpa-inline">${sgpa.toFixed(2)}</span>
+      </div>
+    </div>
+    <div class="subjects-grid" id="subjects-grid-${si}">
+      ${sem.subjects.map((subj, ji) => renderSubjectCard(si, ji, subj)).join('')}
+    </div>
+    <div class="grading-info">
+      <div class="grading-title">Grading Scale Reference</div>
+      ${[
+        {range:'90–100', g:'A+', pts:10, cls:'grade-O'},
+        {range:'80–89',  g:'A',  pts:9,  cls:'grade-Ap'},
+        {range:'70–79',  g:'B+', pts:8,  cls:'grade-A'},
+        {range:'60–69',  g:'B',  pts:7,  cls:'grade-Bp'},
+        {range:'50–59',  g:'C',  pts:6,  cls:'grade-B'},
+        {range:'40–49',  g:'D',  pts:5,  cls:'grade-C'},
+        {range:'< 40',   g:'F',  pts:0,  cls:'grade-F'},
+      ].map(row => `
+        <div class="grade-row">
+          <span class="grade-range">${row.range}</span>
+          <span class="grade-letter ${row.cls}">${row.g}</span>
+          <span class="grade-points">${row.pts} Grade Points</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderSubjectCard(si, ji, subj) {
+  const marks = marksData[si][ji] !== undefined ? marksData[si][ji] : '';
+  const grade = getGrade(marks);
+  const isFilled = marks !== '' && marks !== undefined;
+  const isAudit = subj.audit;
+
+  let typeBadge = 'badge-theory';
+  if (subj.type === 'Practical') typeBadge = 'badge-practical';
+  if (subj.type === 'Elective') typeBadge = 'badge-elective';
+  if (subj.type === 'Audit') typeBadge = 'badge-audit';
+
+  let electiveSel = '';
+  if (subj.options) {
+    const chosen = electiveChoices[si][ji] || '';
+    electiveSel = `
+      <select class="elective-select" onchange="setElective(${si},${ji},this.value)">
+        <option value="">Select Subject…</option>
+        ${subj.options.map(o => `<option value="${o}" ${chosen === o ? 'selected' : ''}>${o}</option>`).join('')}
+      </select>
+    `;
+  }
+
+  // ── AUDIT SUBJECTS → marks input (does not count in CGPA) ──
+  if (isAudit) {
+    const auditMarks = marksData[si][ji] !== undefined ? marksData[si][ji] : '';
+    const auditGrade = getGrade(auditMarks);
+    const auditFilled = auditMarks !== '';
+    const auditGradeCls = auditGrade ? auditGrade.cls : '';
+    const auditGradeText = auditGrade ? auditGrade.grade : '–';
+    return `
+      <div class="subject-card ${auditFilled ? 'filled' : ''}" id="card-${si}-${ji}">
+        <div class="subj-top">
+          <span class="subj-code">${subj.code}</span>
+          <span class="subj-type-badge badge-audit">Audit</span>
+        </div>
+        <div class="subj-name">${subj.name}</div>
+        <div class="subj-credits">Audit Course — marks recorded but does not affect CGPA</div>
+        <div class="marks-row">
+          <input
+            class="marks-input"
+            type="number" min="0" max="100" step="0.5"
+            placeholder="Enter Marks (0–100)"
+            value="${auditMarks}"
+            oninput="setMarks(${si},${ji},this.value)"
+            id="inp-${si}-${ji}"
+          />
+          <div class="grade-pill ${auditGradeCls}" id="grade-${si}-${ji}">${auditGradeText}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── NORMAL SUBJECTS ──
+  const gradeCls = grade ? grade.cls : '';
+  const gradeText = grade ? grade.grade : '–';
+
+  return `
+    <div class="subject-card ${isFilled ? 'filled' : ''}" id="card-${si}-${ji}">
+      <div class="subj-top">
+        <span class="subj-code">${subj.code}</span>
+        <span class="subj-type-badge ${typeBadge}">${subj.type}</span>
+      </div>
+      <div class="subj-name">${subj.name}</div>
+      <div class="subj-credits">Credits: ${subj.credits}</div>
+      ${electiveSel}
+      <div class="marks-row">
+        <input
+          class="marks-input"
+          type="number" min="0" max="100" step="0.5"
+          placeholder="Enter Marks (0–100)"
+          value="${marks}"
+          oninput="setMarks(${si},${ji},this.value)"
+          id="inp-${si}-${ji}"
+        />
+        <div class="grade-pill ${gradeCls}" id="grade-${si}-${ji}">${gradeText}</div>
+      </div>
+    </div>
+  `;
+}
+
+// ========================
+// MARKS & CALCULATIONS
+// ========================
+function setAudit(si, ji, val) {
+  marksData[si][ji] = val;
+  saveData();
+
+  // Update button states
+  const pBtn = document.getElementById(`audit-p-${si}-${ji}`);
+  const fBtn = document.getElementById(`audit-f-${si}-${ji}`);
+  const status = document.getElementById(`audit-status-${si}-${ji}`);
+  const card = document.getElementById(`card-${si}-${ji}`);
+
+  if (pBtn) pBtn.className = 'audit-pf-btn' + (val === 'P' ? ' audit-pass-active' : '');
+  if (fBtn) fBtn.className = 'audit-pf-btn' + (val === 'F' ? ' audit-fail-active' : '');
+  if (status) {
+    status.textContent = val === 'P' ? 'Status: PASS' : val === 'F' ? 'Status: FAIL' : 'Not marked yet';
+    status.style.color = val === 'P' ? '#10b981' : val === 'F' ? '#ef4444' : '#64748b';
+  }
+  if (card) card.classList.toggle('filled', val !== '');
+  updatePanels();
+}
+
+function setMarks(si, ji, val) {
+  marksData[si][ji] = val;
+  saveData();
+
+  const grade = getGrade(val);
+  const gradePill = document.getElementById(`grade-${si}-${ji}`);
+  const card = document.getElementById(`card-${si}-${ji}`);
+
+  if (gradePill) {
+    gradePill.className = 'grade-pill ' + (grade ? grade.cls : '');
+    gradePill.textContent = grade ? grade.grade : '–';
+  }
+  if (card) card.classList.toggle('filled', val !== '');
+
+  const sgpa = calcSGPA(si);
+  const inline = document.getElementById('live-sgpa-inline');
+  if (inline) inline.textContent = sgpa.toFixed(2);
+
+  updatePanels();
+}
+
+function setElective(si, ji, val) {
+  electiveChoices[si][ji] = val;
+  saveData();
+}
+
+function calcSGPA(si) {
+  const sem = SEMESTERS[si];
+  let totalPoints = 0, totalCredits = 0;
+
+  sem.subjects.forEach((subj, ji) => {
+    if (subj.audit || subj.credits === 0) return;
+    const marks = marksData[si][ji];
+    const grade = getGrade(marks);
+    if (grade !== null) {
+      totalPoints += grade.points * subj.credits;
+      totalCredits += subj.credits;
+    }
+  });
+
+  return totalCredits > 0 ? totalPoints / totalCredits : 0;
+}
+
+function calcAllSGPAs() {
+  return SEMESTERS.map((_, si) => calcSGPA(si));
+}
+
+function calcCGPA() {
+  // AKTU correct formula:
+  // CGPA = Σ(grade_points × credits) across ALL semesters
+  //        ÷ Σ(credits) across ALL semesters
+  // This is the true weighted GPA, NOT a simple average of SGPAs.
+  let totalPoints = 0;
+  let totalCredits = 0;
+
+  SEMESTERS.forEach((sem, si) => {
+    sem.subjects.forEach((subj, ji) => {
+      if (subj.audit || subj.credits === 0) return;
+      const marks = marksData[si][ji];
+      const grade = getGrade(marks);
+      if (grade !== null) {
+        totalPoints  += grade.points * subj.credits;
+        totalCredits += subj.credits;
+      }
+    });
+  });
+
+  return totalCredits > 0 ? totalPoints / totalCredits : 0;
+}
+
+// ========================
+// PANEL UPDATES
+// ========================
+function updatePanels() {
+  const sgpa = calcSGPA(currentSem);
+  const cgpa = calcCGPA();
+  const allSGPAs = calcAllSGPAs();
+
+  // Gauge
+  const pct = sgpa / 10;
+  const circumference = 326.7;
+  const offset = circumference - (pct * circumference);
+  document.getElementById('gauge-fill').style.strokeDashoffset = offset;
+  document.getElementById('panel-sgpa').textContent = sgpa.toFixed(2);
+
+  const grade = GRADING.find(g => sgpa * 10 >= g.min) || GRADING[GRADING.length - 1];
+  const gradeForSGPA = sgpa === 0 ? '–' : grade.grade;
+  document.getElementById('panel-grade').textContent = gradeForSGPA;
+
+  // CGPA
+  document.getElementById('panel-cgpa').textContent = cgpa.toFixed(2);
+  document.getElementById('fc-cgpa').textContent = cgpa.toFixed(2);
+
+  // Sem bars
+  const semBars = document.getElementById('sem-bars');
+  semBars.innerHTML = allSGPAs.map((s, i) => `
+    <div class="sem-item">
+      <span class="sem-label">Sem ${i + 1}</span>
+      <div class="sem-bar-wrap">
+        <div class="sem-bar" style="width:${s / 10 * 100}%"></div>
+      </div>
+      <span class="sem-val">${s > 0 ? s.toFixed(2) : '–'}</span>
+    </div>
+  `).join('');
+
+  // Insights
+  updateInsights(sgpa, cgpa, allSGPAs);
+  updatePictograph();
+}
+
+function updateInsights(sgpa, cgpa, allSGPAs) {
+  const list = document.getElementById('insight-list');
+  const insights = [];
+
+  const filledSems = allSGPAs.filter(s => s > 0).length;
+
+  if (filledSems === 0) {
+    list.innerHTML = `<div class="insight-item"><div class="insight-dot" style="background:#64748b"></div>Enter marks to see your performance insights…</div>`;
+    return;
+  }
+
+  if (cgpa >= 9) insights.push({ color: '#06b6d4', msg: '🏆 Outstanding performer! You are on track for distinction.' });
+  else if (cgpa >= 8) insights.push({ color: '#8b5cf6', msg: '⭐ Excellent! Maintain this pace for a great final CGPA.' });
+  else if (cgpa >= 7) insights.push({ color: '#10b981', msg: '✅ Good standing. Target 80+ in remaining subjects to improve CGPA.' });
+  else if (cgpa >= 6) insights.push({ color: '#f59e0b', msg: '⚠️ Average performance. Focus on core subjects for improvement.' });
+  else insights.push({ color: '#ef4444', msg: '🚨 Below average. Please seek academic support.' });
+
+  if (sgpa > 0 && sgpa < cgpa - 0.3) insights.push({ color: '#ef4444', msg: '📉 Current semester SGPA is lower than your CGPA. Pick up the pace!' });
+  if (sgpa > 0 && sgpa > cgpa + 0.3) insights.push({ color: '#10b981', msg: '📈 Current semester SGPA is higher than average — great improvement!' });
+
+  if (filledSems === 8) insights.push({ color: '#06b6d4', msg: `🎓 All 8 semesters complete! Final CGPA: ${cgpa.toFixed(2)}` });
+
+  list.innerHTML = insights.map(i => `
+    <div class="insight-item">
+      <div class="insight-dot" style="background:${i.color}"></div>
+      ${i.msg}
+    </div>
+  `).join('');
+}
+
+// ========================
+// SAVE / LOAD
+// ========================
+function saveData() {
+  localStorage.setItem('aktu_marks', JSON.stringify({ marks: marksData, electives: electiveChoices }));
+}
+
+// ========================
+// SUBJECT KNOWLEDGE BASE
+// ========================
+// ═══════════════════════════════════════════════
+// SUBJECT KNOWLEDGE BASE (from AKTU Official Syllabus PDF)
+// ═══════════════════════════════════════════════
+const SUBJECT_KB = {
+
+  'BCS301': {
+    name: 'Data Structure',
+    importance: 'Data Structures is the most important subject of your entire CSE degree. Every software system — operating systems, databases, compilers, and search engines — is built on efficient data structures. This subject is also the most heavily tested topic in every campus placement interview at Google, Amazon, Microsoft, and Flipkart.',
+    whyMatters: ['Most asked topic in all placement interviews', 'Operating systems use queues, trees, graphs internally', 'Databases use B-trees and hash tables for indexing', 'Compilers use stacks for expression parsing'],
+    units: [
+      { title: 'Unit I — Arrays & Linked Lists', short: 'Arrays, Linked Lists',
+        topics: ['Basic Terminology, Elementary Data Organization, Built-in Data Types in C', 'Algorithm Efficiency, Time & Space Complexity, Big-O, Big-Theta, Big-Omega', 'Arrays: Single & Multidimensional, Row/Column Major Order, Index Formulae', 'Sparse Matrices and their representations', 'Singly, Doubly, Circular Linked Lists — Insertion, Deletion, Traversal', 'Polynomial Representation and Arithmetic using Linked Lists'],
+        query: 'Arrays+Linked+List+Data+Structures+AKTU+BTech+singly+doubly' },
+      { title: 'Unit II — Stacks, Queues & Searching', short: 'Stack, Queue, Hashing',
+        topics: ['Stack: Push/Pop operations, Array & Linked implementation', 'Applications: Prefix, Postfix, Infix expressions, Evaluation of postfix', 'Recursion: Tail recursion, removal — Fibonacci, Hanoi, Binary Search', 'Queue: Create/Add/Delete, Circular Queue, Dequeue, Priority Queue', 'Searching: Sequential, Index Sequential, Binary Search', 'Hashing: Concept, Collision Resolution Techniques'],
+        query: 'Stack+Queue+Hashing+Recursion+Data+Structures+BTech+AKTU' },
+      { title: 'Unit III — Sorting Algorithms', short: 'Sorting',
+        topics: ['Insertion Sort, Selection Sort, Bubble Sort', 'Quick Sort — partition, average/worst case complexity', 'Merge Sort — divide & conquer approach', 'Heap Sort — building heap, heapify', 'Radix Sort — non-comparative sorting', 'Time and Space Complexity comparison of all sorting algorithms'],
+        query: 'Sorting+Algorithms+Quick+Merge+Heap+Sort+Data+Structures+BTech' },
+      { title: 'Unit IV — Trees', short: 'Trees, BST, AVL',
+        topics: ['Binary Tree: Array & Linked representation', 'BST: Insertion, Deletion, Searching, Modification', 'Tree Traversals: Inorder, Preorder, Postorder', 'Threaded Binary Trees', 'Huffman Coding using Binary Tree', 'AVL Tree, B-Tree, Binary Heaps — concept & basic operations'],
+        query: 'Trees+BST+AVL+Huffman+Binary+Tree+Data+Structures+BTech+AKTU' },
+      { title: 'Unit V — Graphs', short: 'Graphs, Spanning Trees',
+        topics: ['Graph terminology: vertices, edges, directed/undirected', 'Graph representations: Adjacency Matrix, Adjacency List', 'Graph Traversal: BFS and DFS', 'Connected Components, Spanning Trees', 'Minimum Cost Spanning Trees: Prim and Kruskal algorithms', 'Shortest Path: Warshall and Dijkstra algorithm'],
+        query: 'Graphs+BFS+DFS+Dijkstra+Kruskal+Prim+Data+Structures+BTech' },
+    ],
+    tips: [
+      { h: 'Draw Before Coding', d: '<strong>Draw every data structure on paper</strong> before writing code — never code trees or graphs blindly.' },
+      { h: 'Implement from Scratch', d: '<strong>Code every structure without libraries</strong> — AKTU practicals test raw implementation.' },
+      { h: 'Always Write Complexity', d: 'For every algorithm <strong>write time & space complexity</strong> — easy guaranteed marks in theory.' },
+      { h: 'PYQ Practice', d: 'Solve <strong>last 5 years AKTU DSA papers</strong> — 70% questions repeat with minor variations.' },
+    ],
+  },
+
+  'BCS302': {
+    name: 'Computer Organization & Architecture',
+    importance: 'COA explains how a computer works at hardware level — from logic gates to memory and I/O. Understanding COA helps you write faster code, understand performance bottlenecks, and prepares you for embedded systems, GATE, and system-level interviews.',
+    whyMatters: ['Writing cache-friendly code makes programs 10x faster', 'Pipelining knowledge helps in compiler optimization', 'Core GATE topic with high weightage', 'Foundation for embedded systems design'],
+    units: [
+      { title: 'Unit I — Digital Systems & Processor Organization', short: 'Buses, Addressing',
+        topics: ['Functional units & interconnections, Bus architecture, Types of buses, Bus arbitration', 'Register, Bus & Memory transfer operations', 'Processor organization: General registers, Stack organization', 'Addressing modes: immediate, direct, indirect, register, indexed'],
+        query: 'COA+Processor+Organization+Buses+Addressing+Modes+BTech+AKTU' },
+      { title: 'Unit II — Arithmetic & Logic Unit', short: 'ALU, Booths Algorithm',
+        topics: ['Look-ahead carry adders', 'Multiplication: Signed operand, Booths algorithm, Array multiplier', 'Division and logic operations', 'Floating point arithmetic operations', 'ALU design', 'IEEE Standard for Floating Point Numbers (IEEE 754)'],
+        query: 'ALU+Booth+Algorithm+Floating+Point+IEEE+754+COA+BTech+AKTU' },
+      { title: 'Unit III — Control Unit & Pipelining', short: 'Pipelining, RISC/CISC',
+        topics: ['Instruction types, formats, cycles (fetch, decode, execute)', 'Micro-operations, execution of complete instruction', 'RISC vs CISC architecture', 'Pipelining: stages, speedup, hazards (data, control, structural)', 'Hardwired vs Microprogrammed control', 'Horizontal vs Vertical microprogramming'],
+        query: 'Pipelining+RISC+CISC+Control+Unit+Microprogramming+COA+BTech' },
+      { title: 'Unit IV — Memory Organization', short: 'Cache, Virtual Memory',
+        topics: ['Memory hierarchy: registers → cache → RAM → disk', 'Semiconductor RAM memories, 2D & 2½D organization', 'ROM memories: PROM, EPROM, EEPROM', 'Cache memory: concept, design, address mapping (direct, associative, set-associative)', 'Replacement policies: LRU, FIFO, Optimal', 'Virtual memory: demand paging, page replacement'],
+        query: 'Cache+Memory+Virtual+Memory+Paging+COA+BTech+AKTU+mapping' },
+      { title: 'Unit V — Input/Output & Interrupts', short: 'I/O, DMA, Interrupts',
+        topics: ['Peripheral devices, I/O interface, I/O ports', 'Interrupts: hardware, types, exceptions, interrupt service routine', 'Modes: Programmed I/O, Interrupt-driven I/O, Direct Memory Access (DMA)', 'I/O channels and processors', 'Serial Communication: synchronous & asynchronous', 'Standard communication interfaces'],
+        query: 'IO+DMA+Interrupts+Serial+Communication+COA+BTech+AKTU' },
+    ],
+    tips: [
+      { h: 'Number System Daily', d: '<strong>Practice 10 binary/hex/octal conversion problems daily</strong> — easy marks always in AKTU.' },
+      { h: 'Pipeline Diagrams', d: '<strong>Draw pipeline timing diagrams</strong> — Gantt-style — for every pipelining numerical.' },
+      { h: 'Cache Mapping Problems', d: '<strong>Solve all 3 cache mapping techniques</strong> with numerical examples — appears every exam.' },
+      { h: 'M. Mano Book', d: 'Follow <strong>Computer System Architecture by Morris Mano</strong> — perfectly aligned with AKTU syllabus.' },
+    ],
+  },
+
+  'BCS303': {
+    name: 'Discrete Structures & Theory of Logic',
+    importance: 'Discrete Structures is the mathematical backbone of computer science. Graph theory, logic, and set theory are used directly in algorithm design, compiler construction, network routing, and cryptography. Without it, you cannot understand Theory of Automata or advanced algorithms.',
+    whyMatters: ['Graph theory powers network routing algorithms', 'Logic is the basis of Boolean circuits and all conditions in code', 'Set theory used in database relational algebra', 'Combinatorics used in algorithm analysis and cryptography'],
+    units: [
+      { title: 'Unit I — Set Theory & Relations', short: 'Sets, Relations, POSET',
+        topics: ['Sets: definition, types, operations, combination of sets', 'Relations: definition, operations, properties (reflexive, symmetric, transitive)', 'Composite relations, equality, recursive definition, order of relations', 'POSET: partial order, Hasse diagrams', 'Lattices: bounded, complemented, distributed, modular, complete'],
+        query: 'Set+Theory+Relations+POSET+Lattice+Discrete+Mathematics+BTech' },
+      { title: 'Unit II — Functions & Boolean Algebra', short: 'Functions, K-Maps',
+        topics: ['Functions: definition, classification (injective, surjective, bijective)', 'Operations on functions, growth of functions (Big-O)', 'Boolean Algebra: axioms and theorems, algebraic manipulation', 'Simplification of Boolean functions', 'Karnaugh Maps (K-Maps): 2, 3, 4 variable minimization'],
+        query: 'Functions+Boolean+Algebra+Karnaugh+Map+Discrete+Mathematics+BTech' },
+      { title: 'Unit III — Logic & Inference', short: 'Propositional Logic, Predicates',
+        topics: ['Propositions, truth tables, tautology, satisfiability, contradiction', 'Algebra of propositions, theory of inference', 'Predicate Logic: first-order predicates, well-formed formulas', 'Quantifiers: universal (∀) and existential (∃)', 'Inference theory of predicate logic, resolution'],
+        query: 'Propositional+Logic+Predicate+Logic+Inference+Discrete+Math+BTech' },
+      { title: 'Unit IV — Algebraic Structures', short: 'Groups, Rings, Fields',
+        topics: ['Groups: definition, subgroups, order, cyclic groups', 'Cosets, Lagrange theorem, normal subgroups', 'Permutation and symmetric groups, group homomorphisms', 'Rings: definition and elementary properties', 'Fields: definition and properties'],
+        query: 'Groups+Rings+Fields+Algebraic+Structures+Discrete+Mathematics+BTech' },
+      { title: 'Unit V — Graph Theory & Combinatorics', short: 'Graphs, Euler, Hamilton',
+        topics: ['Graph: definition, terminology, representation', 'Multigraphs, bipartite graphs, planar graphs', 'Isomorphism and homeomorphism of graphs', 'Euler paths and circuits, Hamiltonian paths', 'Graph coloring, chromatic number', 'Counting techniques, Pigeonhole Principle'],
+        query: 'Graph+Theory+Euler+Hamiltonian+Graph+Coloring+Discrete+Mathematics' },
+    ],
+    tips: [
+      { h: 'Truth Tables Fast', d: '<strong>Practice building truth tables quickly</strong> — simple but high-scoring in every AKTU exam.' },
+      { h: 'Hasse Diagrams', d: '<strong>Draw Hasse diagrams for every POSET example</strong> — visual understanding helps in exams.' },
+      { h: 'K-Map Shortcuts', d: '<strong>Master 3 and 4-variable K-map minimization</strong> — always in AKTU theory & practical.' },
+      { h: 'Kenneth Rosen', d: 'Follow <strong>Rosen\'s Discrete Mathematics & Its Applications</strong> — the AKTU standard reference.' },
+    ],
+  },
+
+  'BCS401': {
+    name: 'Operating System',
+    importance: 'Operating Systems manages all computer hardware and software. Every developer must understand OS concepts to write efficient code. Process management, memory management, and file systems directly impact performance. OS is also one of the most tested topics in FAANG technical interviews.',
+    whyMatters: ['Process & thread management in every modern application', 'Memory management essential for efficient coding', 'Most asked topic in FAANG system design interviews', 'Cloud computing and virtualization are OS concepts applied at scale'],
+    units: [
+      { title: 'Unit I — Process Management', short: 'Processes, Threads, IPC',
+        topics: ['Process: concept, states (new, ready, running, waiting, terminated)', 'Process Control Block (PCB), process creation & termination', 'Threads: user-level vs kernel-level, multithreading models', 'Inter-Process Communication (IPC): shared memory, message passing', 'Producer-Consumer problem, Race condition'],
+        query: 'Process+Management+PCB+Threads+IPC+Operating+System+BTech+AKTU' },
+      { title: 'Unit II — CPU Scheduling', short: 'FCFS, SJF, Round Robin',
+        topics: ['Scheduling criteria: CPU utilization, throughput, turnaround, waiting time', 'FCFS: first-come first-served — Gantt chart problems', 'SJF/SRTF: shortest job first, preemptive and non-preemptive', 'Round Robin: time quantum, context switching overhead', 'Priority Scheduling: preemptive and non-preemptive', 'Multilevel Queue and Multilevel Feedback Queue'],
+        query: 'CPU+Scheduling+FCFS+SJF+Round+Robin+Priority+OS+BTech+Gantt+chart' },
+      { title: 'Unit III — Synchronization & Deadlock', short: 'Semaphore, Deadlock, Banker',
+        topics: ['Critical section problem, requirements (mutual exclusion, progress, bounded waiting)', 'Mutex locks, semaphores (binary & counting)', 'Classic problems: Producer-Consumer, Readers-Writers, Dining Philosophers', 'Deadlock: necessary conditions (Coffman 4 conditions)', 'Deadlock prevention, avoidance (Banker algorithm)', 'Deadlock detection and recovery'],
+        query: 'Synchronization+Deadlock+Semaphore+Banker+Algorithm+OS+BTech+AKTU' },
+      { title: 'Unit IV — Memory Management', short: 'Paging, Segmentation',
+        topics: ['Contiguous allocation: fixed & variable partitioning, fragmentation', 'Paging: logical vs physical address, page table, TLB', 'Segmentation: segments, segment table, protection', 'Combined paging-segmentation', 'Memory allocation: first-fit, best-fit, worst-fit'],
+        query: 'Memory+Management+Paging+Segmentation+Page+Table+TLB+OS+BTech' },
+      { title: 'Unit V — Virtual Memory & File Systems', short: 'Virtual Memory, Disk Scheduling',
+        topics: ['Virtual memory: demand paging, page fault handling', 'Page replacement: FIFO, LRU, Optimal (Belady anomaly)', 'Thrashing: concept and prevention', 'File system: file concept, access methods, directory structure', 'File allocation methods: contiguous, linked, indexed', 'Disk scheduling: FCFS, SSTF, SCAN, C-SCAN, LOOK'],
+        query: 'Virtual+Memory+Page+Replacement+LRU+FIFO+File+System+Disk+Scheduling+OS' },
+    ],
+    tips: [
+      { h: 'Gantt Charts Every Day', d: '<strong>Solve 3 Gantt chart problems daily</strong> (FCFS/SJF/RR) — guaranteed 15–20 marks in AKTU OS paper.' },
+      { h: 'Bankers Algorithm Steps', d: '<strong>Memorize and practice Banker algorithm steps</strong> — appears in every AKTU OS exam.' },
+      { h: 'Page Replacement Numericals', d: '<strong>Solve LRU, FIFO, Optimal with page string examples</strong> — 10 marks question every year.' },
+      { h: 'Galvin Dinosaur Book', d: 'Follow <strong>Operating System Concepts by Galvin</strong> — perfectly matches AKTU OS syllabus.' },
+    ],
+  },
+
+  'BCS402': {
+    name: 'Theory of Automata & Formal Languages',
+    importance: 'Theory of Automata answers the fundamental question of CS: what CAN computers solve? Regular expressions, compilers, and NLP all build on automata concepts. Every IDE\'s syntax highlighting uses finite automata, and every parser is a pushdown automaton.',
+    whyMatters: ['Regular expressions (grep, search) come directly from finite automata', 'Compiler\'s lexical analyser is built on DFA/NFA', 'Parser (syntax analyser) is a pushdown automaton', 'Core GATE topic — always 8-10 marks'],
+    units: [
+      { title: 'Unit I — Finite Automata', short: 'DFA, NFA, ε-NFA',
+        topics: ['Deterministic Finite Automaton (DFA): formal definition, transition diagram', 'DFA construction for given languages', 'Non-Deterministic Finite Automaton (NFA): formal definition', 'ε-NFA: ε-closure, ε-transitions', 'Conversion: NFA → DFA (subset construction)', 'Minimization of DFA (table-filling method)'],
+        query: 'DFA+NFA+Finite+Automata+Conversion+Minimization+TOC+BTech+AKTU' },
+      { title: 'Unit II — Regular Expressions & Languages', short: 'RE, Ardens Theorem',
+        topics: ['Regular expressions: operators (union, concatenation, Kleene star)', 'Regular expression to FA conversion', 'FA to Regular Expression: Ardens theorem', 'Properties of Regular Languages: closure properties', 'Pumping Lemma for Regular Languages', 'Proving languages are NOT regular using Pumping Lemma'],
+        query: 'Regular+Expressions+Arden+Theorem+Pumping+Lemma+TOC+BTech+AKTU' },
+      { title: 'Unit III — Context Free Grammars', short: 'CFG, Parse Trees, CNF',
+        topics: ['Context Free Grammar (CFG): formal definition, derivations', 'Parse trees, leftmost & rightmost derivations', 'Ambiguous grammars: definition and examples', 'Simplification of CFGs: removal of useless symbols, ε-productions, unit productions', 'Chomsky Normal Form (CNF)', 'Greibach Normal Form (GNF)'],
+        query: 'Context+Free+Grammar+CFG+Parse+Tree+CNF+GNF+TOC+BTech+AKTU' },
+      { title: 'Unit IV — Pushdown Automata', short: 'PDA, DPDA',
+        topics: ['Pushdown Automaton (PDA): formal definition, stack operations', 'PDA construction for given CFLs', 'Deterministic PDA (DPDA)', 'Equivalence of PDA and CFG', 'Pumping Lemma for Context-Free Languages', 'Proving languages are not context-free'],
+        query: 'Pushdown+Automata+PDA+Context+Free+Language+Pumping+TOC+BTech' },
+      { title: 'Unit V — Turing Machines & Decidability', short: 'Turing Machine, Decidability',
+        topics: ['Turing Machine: formal definition, transition function, configurations', 'TM construction for simple languages and computations', 'Variants: multi-tape TM, non-deterministic TM, TM with stay option', 'Church-Turing Thesis', 'Decidable and Undecidable problems', 'Halting problem (proof of undecidability), Rice theorem'],
+        query: 'Turing+Machine+Decidability+Halting+Problem+TOC+BTech+AKTU' },
+    ],
+    tips: [
+      { h: 'Draw DFAs Every Day', d: '<strong>Draw 2 new DFAs from scratch daily</strong> — construction questions are highest marks in AKTU TOC.' },
+      { h: 'Pumping Lemma Template', d: '<strong>Learn the 5-step pumping lemma proof template</strong> — do not write informal proofs in exams.' },
+      { h: 'NFA→DFA Practice', d: '<strong>Practice NFA to DFA conversion 3 times per week</strong> — a guaranteed question in every paper.' },
+      { h: 'Neso Academy Playlist', d: 'Watch <strong>Neso Academy\'s complete TOC playlist</strong> — clearest explanations matching AKTU syllabus.' },
+    ],
+  },
+
+  'BCS403': {
+    name: 'Object Oriented Programming with Java',
+    importance: 'Java OOP introduces the paradigm that powers modern software. Java runs on 3 billion devices — Android apps, enterprise backends, banking systems, and cloud microservices. OOP principles (inheritance, polymorphism, encapsulation, abstraction) are used in every modern language.',
+    whyMatters: ['Java powers Android development and 80%+ of enterprise apps', 'OOP concepts apply to Python, C++, Kotlin, C# too', 'Design patterns from OOP are asked in system design interviews', 'Spring Boot (Java) is the #1 backend framework globally'],
+    units: [
+      { title: 'Unit I — Java Basics & OOP Intro', short: 'Classes, Objects, Constructors',
+        topics: ['Java history, features, JVM, JDK, JRE, bytecode', 'Data types, variables, operators, control flow in Java', 'Classes and Objects: definition, creation, access modifiers', 'Constructors: default, parameterized, copy constructor, constructor overloading', 'this keyword, static members, instance vs class variables', 'Garbage collection in Java'],
+        query: 'Java+Classes+Objects+Constructors+OOP+BTech+AKTU+basics' },
+      { title: 'Unit II — Inheritance & Polymorphism', short: 'Inheritance, Overriding',
+        topics: ['Inheritance types: single, multilevel, hierarchical (NO multiple in Java via class)', 'super keyword: calling parent class constructor and methods', 'Method overloading (compile-time polymorphism)', 'Method overriding (runtime polymorphism), @Override', 'final keyword: final class, final method, final variable', 'Object class and its important methods'],
+        query: 'Java+Inheritance+Polymorphism+Method+Overriding+BTech+AKTU+OOP' },
+      { title: 'Unit III — Abstraction & Interfaces', short: 'Abstract Classes, Interfaces',
+        topics: ['Abstract classes: abstract methods, partial implementation', 'Interfaces: definition, implementing interfaces, multiple inheritance via interfaces', 'Default and static methods in interfaces (Java 8+)', 'Difference: abstract class vs interface', 'Packages: creating, importing, access protection', 'Java API packages: java.lang, java.util, java.io'],
+        query: 'Java+Abstract+Class+Interface+Package+OOP+BTech+AKTU' },
+      { title: 'Unit IV — Exception Handling & Generics', short: 'Exceptions, Collections',
+        topics: ['Exception hierarchy: Throwable, Exception, Error', 'try-catch-finally, multiple catch blocks, nested try', 'throw and throws keywords', 'Checked vs Unchecked exceptions, Custom exceptions', 'Generics: generic methods and generic classes', 'Collections framework: List, Set, Map, ArrayList, HashMap, Iterator'],
+        query: 'Java+Exception+Handling+Generics+Collections+BTech+AKTU+OOP' },
+      { title: 'Unit V — Multithreading & File I/O', short: 'Threads, File Handling',
+        topics: ['Thread lifecycle: new, runnable, running, blocked, terminated', 'Creating threads: extending Thread class, implementing Runnable', 'Thread synchronization: synchronized keyword, monitors', 'Deadlock in threads, inter-thread communication', 'File I/O: FileInputStream, FileOutputStream, BufferedReader, BufferedWriter', 'Serialization and deserialization'],
+        query: 'Java+Multithreading+Thread+Synchronization+File+IO+BTech+AKTU' },
+    ],
+    tips: [
+      { h: 'Code Every OOP Concept', d: '<strong>Implement all 4 OOP pillars with real examples</strong> — bank account (encapsulation), shapes (inheritance + polymorphism).' },
+      { h: 'Draw Class Diagrams', d: '<strong>Draw UML class diagrams</strong> for every program — examiners give extra marks.' },
+      { h: 'Exception Programs', d: '<strong>Write programs for every exception type</strong> — custom exceptions are tested in practicals every year.' },
+      { h: 'Build a Mini Project', d: 'Build a <strong>Library/Student Management System</strong> — applies all OOP concepts together.' },
+    ],
+  },
+
+  'DEFAULT': {
+    name: 'This Subject',
+    importance: 'This is a core subject in your B.Tech CSE curriculum. Mastering it strengthens your academic profile and builds skills directly relevant to software development and technical interviews.',
+    whyMatters: ['Core curriculum subject affecting your CGPA', 'Builds analytical and problem-solving skills', 'Relevant to real-world software engineering roles', 'May appear in campus placement technical rounds'],
+    units: [
+      { title: 'Unit I — Fundamentals', short: 'Core Concepts',
+        topics: ['Basic definitions and fundamental concepts', 'Introduction to key principles of this subject', 'Historical background and motivation'],
+        query: 'BTech+CSE+AKTU+subject+unit+1+fundamentals' },
+      { title: 'Unit II — Core Theory', short: 'Main Theory',
+        topics: ['Main theoretical framework', 'Key algorithms and techniques', 'Mathematical models involved'],
+        query: 'BTech+CSE+AKTU+subject+theory+concepts+unit+2' },
+      { title: 'Unit III — Applications', short: 'Practical Applications',
+        topics: ['Real-world applications', 'Case studies', 'Problem-solving methodology'],
+        query: 'BTech+CSE+AKTU+subject+applications+unit+3' },
+      { title: 'Unit IV — Advanced Topics', short: 'Advanced Concepts',
+        topics: ['Advanced theoretical concepts', 'Complex problem types', 'Extensions of core theory'],
+        query: 'BTech+CSE+AKTU+advanced+unit+4' },
+      { title: 'Unit V — Problems & Practice', short: 'Exam Practice',
+        topics: ['Previous year AKTU questions (PYQs)', 'Numerical problems', 'Short answer and long answer techniques'],
+        query: 'BTech+CSE+AKTU+previous+year+question+paper+exam+preparation' },
+    ],
+    tips: [
+      { h: 'Solve AKTU PYQs', d: '<strong>Solve last 5 years AKTU question papers</strong> — 70% questions repeat every year.' },
+      { h: 'Unit-wise Notes', d: '<strong>Make concise unit-wise notes in your own words</strong> — revision is 3x faster.' },
+      { h: 'Textbook Examples', d: '<strong>Solve every example in the prescribed textbook</strong> — AKTU is textbook-aligned.' },
+      { h: 'Study Group', d: 'Form a <strong>study group</strong> — teaching others solidifies your own understanding.' },
+    ],
+  },
+};
+
+// ========================
+// ANALYSER OPEN / CLOSE
+// ========================
+function openAnalyser() {
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('analyserPage').classList.add('active');
+  runAnalysis();
+}
+
+function closeAnalyser() {
+  document.getElementById('analyserPage').classList.remove('active');
+  document.getElementById('appPage').classList.add('active');
+}
+
+// ========================
+// THRESHOLD (FIXED)
+// ========================
+function getThreshold(credits) {
+  if (credits >= 4) return 35;
+  if (credits === 3) return 40;
+  if (credits === 2) return 45;
+  return 50;
+}
+
+// ========================
+// RUN ANALYSIS
+// ========================
+function runAnalysis() {
+  const weakSubjects = [];
+  let strongCount = 0;
+
+  SEMESTERS.forEach((sem, si) => {
+    sem.subjects.forEach((subj, ji) => {
+      if (subj.audit || subj.credits === 0) return;
+      const marksRaw = marksData[si][ji];
+      if (marksRaw === undefined || marksRaw === '') return;
+      const marks = parseFloat(marksRaw);
+      if (isNaN(marks)) return;
+
+      const thresh = getThreshold(subj.credits);
+      const gap = marks - thresh;
+
+      if (gap < 0) {
+        weakSubjects.push({ subj, si, ji, marks, thresh, gap, status: 'weak' });
+      } else if (gap <= 5) {
+        weakSubjects.push({ subj, si, ji, marks, thresh, gap, status: 'border' });
+      } else {
+        strongCount++;
+      }
+    });
+  });
+
+  // Sort weakest first
+  weakSubjects.sort((a, b) => a.gap - b.gap);
+
+  const weakCount   = weakSubjects.filter(s => s.status === 'weak').length;
+  const borderCount = weakSubjects.filter(s => s.status === 'border').length;
+
+  // Potential CGPA gain estimate
+  let cgpaGain = 0;
+  weakSubjects.filter(s => s.status === 'weak').forEach(s => {
+    const cg = getGrade(s.marks);
+    const tg = getGrade(s.thresh + 1);
+    if (cg && tg) cgpaGain += (tg.points - cg.points) * s.subj.credits;
+  });
+  const totalCredits = SEMESTERS.reduce((a, sem) =>
+    a + sem.subjects.reduce((b, subj) => b + (subj.audit ? 0 : subj.credits), 0), 0);
+  const gain = totalCredits > 0 ? (cgpaGain / totalCredits).toFixed(2) : '0.00';
+
+  document.getElementById('as-weak').textContent   = weakCount;
+  document.getElementById('as-border').textContent = borderCount;
+  document.getElementById('as-strong').textContent = strongCount;
+  document.getElementById('as-gain').textContent   = '+' + gain;
+
+  const container = document.getElementById('analyser-cards');
+  const titleEl   = document.getElementById('weak-title');
+
+  if (weakSubjects.length === 0) {
+    titleEl.textContent = '✅ All Subjects Above Threshold';
+    container.innerHTML = '<div class="no-weak-msg">🎉 Excellent! All entered subjects are above your expected minimum. Keep it up!</div>';
+    return;
+  }
+
+  titleEl.textContent = `📉 ${weakSubjects.length} Subject${weakSubjects.length > 1 ? 's' : ''} Need${weakSubjects.length === 1 ? 's' : ''} Your Attention`;
+  container.innerHTML = weakSubjects.map((item, idx) => buildWeakCard(item, idx)).join('');
+}
+
+function getKB(subj) {
+  const codes = subj.code.replace(/\*/g,'').split('/').map(c=>c.trim());
+  for (const c of codes) if (SUBJECT_KB[c]) return SUBJECT_KB[c];
+  const n = subj.name.toLowerCase();
+  if (n.includes('data struct'))  return SUBJECT_KB['BCS301'];
+  if (n.includes('organization') || n.includes('architecture')) return SUBJECT_KB['BCS302'];
+  if (n.includes('discrete'))     return SUBJECT_KB['BCS303'];
+  if (n.includes('operating'))    return SUBJECT_KB['BCS401'];
+  if (n.includes('automata') || n.includes('formal')) return SUBJECT_KB['BCS402'];
+  if (n.includes('java') || n.includes('object')) return SUBJECT_KB['BCS403'];
+  return SUBJECT_KB['DEFAULT'];
+}
+
+// ═══════════════════════════════════════════════
+// BUILD WEAK CARD — MENU DRIVEN
+// ═══════════════════════════════════════════════
+function buildWeakCard(item, idx) {
+  const { subj, si, ji, marks, thresh, gap, status } = item;
+  const sem = SEMESTERS[si];
+  const kb  = getKB(subj);
+  const id  = `wcard-${si}-${ji}`;
+  const isBorder = status === 'border';
+  const sc  = isBorder ? '#f59e0b' : '#ef4444';
+  const barPct  = Math.max(4, Math.min(100,(marks/100)*100)).toFixed(1);
+  const thPct   = (thresh/100*100).toFixed(1);
+  const grade   = getGrade(marks);
+
+  const unitsHTML = kb.units.map((u, ui) => `
+    <div class="unit-card" id="${id}-unit-${ui}">
+      <div class="unit-header" onclick="toggleUnit('${id}-unit-${ui}')">
+        <div class="unit-left">
+          <div class="unit-num">${ui+1}</div>
+          <div>
+            <div class="unit-title-text">${u.title}</div>
+            <div class="unit-subtitle">${u.short}</div>
+          </div>
+        </div>
+        <span class="unit-arrow">▶</span>
+      </div>
+      <div class="unit-body">
+        <div class="topic-list">
+          ${u.topics.map(t=>`<div class="topic-item"><div class="topic-dot"></div><span>${t}</span></div>`).join('')}
+        </div>
+        <a class="unit-vid-btn" href="https://www.youtube.com/results?search_query=${u.query}" target="_blank" rel="noopener">
+          ▶ Watch Videos for this Unit
+        </a>
+      </div>
+    </div>
+  `).join('');
+
+  return `
+  <div class="weak-card ${isBorder?'borderline':''}" id="${id}">
+
+    <!-- HEADER -->
+    <div class="wc-top">
+      <div class="wc-left">
+        <div class="wc-code">${subj.code} &nbsp;·&nbsp; ${sem.label} &nbsp;·&nbsp; ${subj.type}</div>
+        <div class="wc-name">${subj.name}</div>
+        <div class="wc-sem">${subj.credits} Credits &nbsp;·&nbsp;
+          <span style="color:${sc}">${isBorder?'⚠️ Borderline — only +'+gap+' above threshold':'🔴 Below threshold by '+Math.abs(gap)+' marks'}</span>
+        </div>
+      </div>
+      <div class="wc-marks-block">
+        <div class="wc-mark-pill"><div class="mpl">Your Marks</div><div class="mpv ${isBorder?'border':'low'}">${marks}</div></div>
+        <div class="wc-mark-pill"><div class="mpl">Min Required</div><div class="mpv need">${thresh}</div></div>
+        <div class="wc-mark-pill"><div class="mpl">Gap</div><div class="mpv ${isBorder?'border':'low'}">${gap>0?'+':''}${gap}</div></div>
+        ${grade?`<div class="wc-mark-pill"><div class="mpl">Grade</div><div class="mpv" style="color:var(--purple)">${grade.grade}</div></div>`:''}
+      </div>
+    </div>
+
+    <!-- MARKS BAR -->
+    <div style="padding:0 1.8rem 1rem;">
+      <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">
+        <span>0</span><span style="color:${sc}">Min: ${thresh}</span><span>100</span>
+      </div>
+      <div class="wc-gap-bar" style="position:relative;">
+        <div class="wc-gap-fill" style="width:${barPct}%;background:linear-gradient(90deg,${sc},${sc}77)"></div>
+        <div style="position:absolute;left:${thPct}%;top:-2px;width:2px;height:12px;background:var(--cyan);border-radius:1px;"></div>
+      </div>
+    </div>
+
+    <!-- MENU -->
+    <div class="wc-menu-row">
+      <button class="wc-menu-btn active" onclick="switchMenu('${id}','why',this)">🎯 Why Important</button>
+      <button class="wc-menu-btn"        onclick="switchMenu('${id}','units',this)">📚 Unit-wise Topics</button>
+      <button class="wc-menu-btn"        onclick="switchMenu('${id}','tips',this)">💡 Study Tips</button>
+    </div>
+
+    <div class="wc-panel-body">
+
+      <!-- WHY PANEL -->
+      <div class="wc-panel active" id="${id}-why">
+        <p class="why-intro">${kb.importance}</p>
+        <div class="why-box">
+          <div class="why-box-title">Why This Subject Matters For Your Career</div>
+          <ul class="why-list">${kb.whyMatters.map(w=>`<li>${w}</li>`).join('')}</ul>
+        </div>
+        <div style="background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.18);border-radius:10px;padding:0.9rem 1.1rem;">
+          <div style="font-size:0.68rem;color:#ef4444;letter-spacing:2px;font-weight:700;margin-bottom:6px;">📊 YOUR SITUATION</div>
+          <div style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;">
+            You scored <strong style="color:${sc}">${marks}/100</strong> in <strong style="color:var(--text)">${subj.name}</strong>.
+            Minimum expected for a ${subj.credits}-credit subject is <strong style="color:var(--cyan)">${thresh}</strong>.
+            You need <strong style="color:#10b981">${Math.max(0,thresh-marks)} more marks</strong> to reach the threshold.
+            Click <strong style="color:var(--cyan)">📚 Unit-wise Topics</strong> to see exactly what to study! 👉
+          </div>
+        </div>
+      </div>
+
+      <!-- UNITS PANEL -->
+      <div class="wc-panel" id="${id}-units">
+        <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:1rem;letter-spacing:0.3px;">
+          Click any unit to expand topics. Click <strong style="color:#f87171">▶ Watch Videos</strong> to open YouTube for that unit.
+        </div>
+        <div class="units-grid">${unitsHTML}</div>
+      </div>
+
+      <!-- TIPS PANEL -->
+      <div class="wc-panel" id="${id}-tips">
+        <div class="tips-grid">
+          ${kb.tips.map((t,i)=>`
+            <div class="tip-row">
+              <div class="tip-num">${i+1}</div>
+              <div class="tip-txt"><strong>${t.h}:</strong> ${t.d}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="target-box-new">
+          <div class="tbn-title">🎯 YOUR PERSONAL TARGET</div>
+          <div class="tbn-text">
+            Current Score: <strong style="color:${sc}">${marks}</strong> &nbsp;→&nbsp;
+            Minimum Required: <strong style="color:var(--cyan)">${thresh}</strong> &nbsp;→&nbsp;
+            Ideal Target: <strong style="color:#10b981">${Math.min(100,thresh+15)}</strong><br>
+            <span style="font-size:0.82rem;">Focus on 2–3 key units from the <strong>📚 Unit-wise Topics</strong> tab. That alone can close this gap.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>`;
+}
+
+function switchMenu(cardId, panel, btn) {
+  document.querySelectorAll(`#${cardId} .wc-panel`).forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll(`#${cardId} .wc-menu-btn`).forEach(b=>b.classList.remove('active'));
+  document.getElementById(`${cardId}-${panel}`).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleUnit(unitId) {
+  const card = document.getElementById(unitId);
+  card.classList.toggle('open');
+}
+
+
+function updatePictograph() {
+  const cgpa = calcCGPA();
+  const allSGPAs = calcAllSGPAs();
+  const filledSems = allSGPAs.filter(s => s > 0);
+
+  // Big ring
+  const circumference = 534;
+  const pct = cgpa / 10;
+  document.getElementById('big-gauge-fill').style.strokeDashoffset = circumference - pct * circumference;
+  document.getElementById('big-cgpa-text').textContent = cgpa.toFixed(2);
+
+  // Grade label for CGPA
+  const cgpaGrade = cgpa === 0 ? '–' : (cgpa >= 9 ? 'A+' : cgpa >= 8 ? 'A' : cgpa >= 7 ? 'B+' : cgpa >= 6 ? 'B' : cgpa >= 5 ? 'C' : cgpa >= 4 ? 'D' : 'F');
+  document.getElementById('big-cgpa-grade').textContent = cgpaGrade;
+
+  // Stat cards
+  if (filledSems.length > 0) {
+    const best = Math.max(...filledSems);
+    const bestIdx = allSGPAs.indexOf(best);
+    document.getElementById('ps-best-val').textContent = best.toFixed(2);
+    document.getElementById('ps-best-sem').textContent = `Semester ${bestIdx + 1}`;
+    document.getElementById('ps-sems-val').textContent = `${filledSems.length}/8`;
+
+    // Trend
+    if (filledSems.length >= 2) {
+      const last = allSGPAs.filter(s => s > 0);
+      const trend = last[last.length - 1] - last[last.length - 2];
+      document.getElementById('ps-trend-val').textContent = (trend >= 0 ? '↑ ' : '↓ ') + Math.abs(trend).toFixed(2);
+      document.getElementById('ps-trend-sub').textContent = trend >= 0 ? 'Improving' : 'Dropped';
+      document.getElementById('ps-trend-val').style.color = trend >= 0 ? '#10b981' : '#ef4444';
+    }
+  }
+
+  // Bar chart
+  const bars = document.getElementById('picto-bars');
+  const maxSGPA = Math.max(...allSGPAs, 1);
+  const gradColors = ['#06b6d4','#8b5cf6','#10b981','#f59e0b','#3b82f6','#ec4899','#22d3ee','#a78bfa'];
+  bars.innerHTML = allSGPAs.map((s, i) => {
+    const h = s > 0 ? Math.max((s / 10) * 140, 6) : 4;
+    const col = s > 0 ? gradColors[i] : 'rgba(100,116,139,0.2)';
+    return `
+      <div class="picto-bar-col">
+        <div class="picto-bar-val">${s > 0 ? s.toFixed(1) : ''}</div>
+        <div class="picto-bar" style="height:${h}px; background: linear-gradient(180deg, ${col}, ${col}88);" title="Sem ${i+1}: ${s > 0 ? s.toFixed(2) : 'N/A'}"></div>
+      </div>
+    `;
+  }).join('');
+
+  // Grade distribution
+  const gradeCounts = {};
+  GRADING.forEach(g => gradeCounts[g.grade] = 0);
+  SEMESTERS.forEach((sem, si) => {
+    sem.subjects.forEach((subj, ji) => {
+      if (subj.audit) return;
+      const m = marksData[si][ji];
+      const g = getGrade(m);
+      if (g) gradeCounts[g.grade] = (gradeCounts[g.grade] || 0) + 1;
+    });
+  });
+
+  const gradeColors = { 'A+': '#06b6d4', 'A': '#8b5cf6', 'B+': '#818cf8', 'B': '#10b981', 'C': '#f59e0b', 'D': '#f97316', 'F': '#ef4444' };
+  const gradeEmoji = { 'A+': '🏆', 'A': '⭐', 'B+': '✅', 'B': '👍', 'C': '📚', 'D': '⚠️', 'F': '❌' };
+
+  document.getElementById('picto-grade-dist').innerHTML = Object.entries(gradeCounts)
+    .filter(([, cnt]) => cnt > 0)
+    .map(([grade, cnt]) => {
+      const color = gradeColors[grade] || '#64748b';
+      const dots = Array(Math.min(cnt, 12)).fill(`<div class="pgb-dot" style="background:${color}"></div>`).join('');
+      return `
+        <div class="picto-grade-block">
+          <div class="pgb-grade" style="color:${color}">${gradeEmoji[grade] || ''} ${grade}</div>
+          <div class="pgb-icons">${dots}</div>
+          <div class="pgb-count">${cnt}</div>
+          <div class="pgb-label">subjects</div>
+        </div>
+      `;
+    }).join('') || '<div style="color:var(--text-dim);text-align:center;padding:1rem;">Enter marks to see grade distribution</div>';
+
+  // Journey stars
+  const journeyIcons = ['🌱','📖','🔥','💡','🚀','⚡','🎯','🏁'];
+  document.getElementById('picto-stars').innerHTML = SEMESTERS.map((sem, i) => {
+    const s = allSGPAs[i];
+    const isDone = s > 0;
+    const isActive = i === currentSem;
+    const g = isDone ? (s >= 9 ? 'A+' : s >= 8 ? 'A' : s >= 7 ? 'B+' : s >= 6 ? 'B' : s >= 5 ? 'C' : 'F') : '–';
+    return `
+      <div class="journey-card ${isDone ? 'done' : ''} ${isActive ? 'active-sem' : ''}">
+        <div class="jc-sem">SEM ${i + 1}</div>
+        <div class="jc-icon">${journeyIcons[i]}</div>
+        <div class="jc-sgpa">${isDone ? s.toFixed(2) : '–'}</div>
+        <div class="jc-grade">${g}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ========================
+// EXPORT
+// ========================
+function exportReport() {
+  const user = JSON.parse(localStorage.getItem('aktu_user') || '{}');
+  const cgpa = calcCGPA();
+  const allSGPAs = calcAllSGPAs();
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' });
+
+  const gradeColors = {
+    'A+': '#06b6d4', 'A': '#8b5cf6', 'B+': '#818cf8',
+    'B': '#10b981', 'C': '#f59e0b', 'D': '#f97316', 'F': '#ef4444'
+  };
+
+  const cgpaColor = cgpa >= 9 ? '#06b6d4' : cgpa >= 8 ? '#8b5cf6' : cgpa >= 7 ? '#10b981' : cgpa >= 6 ? '#f59e0b' : '#ef4444';
+
+  // Build semester rows
+  const semesterSections = SEMESTERS.map((sem, si) => {
+    const sgpa = allSGPAs[si];
+    if (sgpa === 0) return ''; // skip empty semesters
+
+    const rows = sem.subjects.map((subj, ji) => {
+      const marks = marksData[si][ji];
+      const grade = getGrade(marks);
+      const gradeLabel = subj.audit ? (marks || '–') : (grade ? grade.grade : '–');
+      const marksVal = (marks !== undefined && marks !== '') ? marks : '–';
+      const gradeColor = grade ? (gradeColors[grade.grade] || '#94a3b8') : '#64748b';
+      const rowBg = grade && grade.grade === 'F' ? 'rgba(239,68,68,0.06)' : 'transparent';
+
+      return `
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.04); background:${rowBg};">
+          <td style="padding:8px 10px; font-family:'Courier New',monospace; font-size:11px; color:#06b6d4;">${subj.code}</td>
+          <td style="padding:8px 10px; font-size:12px; color:#e2e8f0; font-weight:500;">${subj.name}</td>
+          <td style="padding:8px 10px; text-align:center; font-size:11px; color:#64748b;">${subj.type}</td>
+          <td style="padding:8px 10px; text-align:center; font-size:11px; color:#94a3b8;">${subj.credits === 0 ? 'Audit' : subj.credits}</td>
+          <td style="padding:8px 10px; text-align:center; font-family:'Courier New',monospace; font-size:13px; font-weight:700; color:#e2e8f0;">${marksVal}</td>
+          <td style="padding:8px 10px; text-align:center;">
+            <span style="background:${gradeColor}22; color:${gradeColor}; border:1px solid ${gradeColor}44; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:700; font-family:'Courier New',monospace;">${gradeLabel}</span>
+          </td>
+        </tr>`;
+    }).join('');
+
+    const sgpaColor = sgpa >= 9 ? '#06b6d4' : sgpa >= 8 ? '#8b5cf6' : sgpa >= 7 ? '#10b981' : sgpa >= 6 ? '#f59e0b' : '#ef4444';
+
+    return `
+      <div style="margin-bottom:28px; break-inside:avoid;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid rgba(6,182,212,0.2);">
+          <div>
+            <div style="font-family:'Courier New',monospace; font-size:14px; font-weight:700; color:#06b6d4; letter-spacing:2px; text-transform:uppercase;">${sem.label}</div>
+            <div style="font-size:11px; color:#64748b; margin-top:2px;">Total Credits: ${sem.totalCredits}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10px; color:#64748b; letter-spacing:2px; text-transform:uppercase;">SGPA</div>
+            <div style="font-family:'Courier New',monospace; font-size:22px; font-weight:900; color:${sgpaColor};">${sgpa.toFixed(2)}</div>
+          </div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; background:rgba(255,255,255,0.02); border-radius:8px; overflow:hidden;">
+          <thead>
+            <tr style="background:rgba(6,182,212,0.08); border-bottom:1px solid rgba(6,182,212,0.2);">
+              <th style="padding:8px 10px; text-align:left; font-size:10px; color:#06b6d4; letter-spacing:2px; font-weight:700; text-transform:uppercase;">Code</th>
+              <th style="padding:8px 10px; text-align:left; font-size:10px; color:#06b6d4; letter-spacing:2px; font-weight:700; text-transform:uppercase;">Subject</th>
+              <th style="padding:8px 10px; text-align:center; font-size:10px; color:#06b6d4; letter-spacing:2px; font-weight:700; text-transform:uppercase;">Type</th>
+              <th style="padding:8px 10px; text-align:center; font-size:10px; color:#06b6d4; letter-spacing:2px; font-weight:700; text-transform:uppercase;">Cr.</th>
+              <th style="padding:8px 10px; text-align:center; font-size:10px; color:#06b6d4; letter-spacing:2px; font-weight:700; text-transform:uppercase;">Marks</th>
+              <th style="padding:8px 10px; text-align:center; font-size:10px; color:#06b6d4; letter-spacing:2px; font-weight:700; text-transform:uppercase;">Grade</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }).join('');
+
+  // SGPA bar chart (text-based visual)
+  const sgpaBars = allSGPAs.map((s, i) => {
+    if (s === 0) return '';
+    const barColor = s >= 9 ? '#06b6d4' : s >= 8 ? '#8b5cf6' : s >= 7 ? '#10b981' : s >= 6 ? '#f59e0b' : '#ef4444';
+    const barWidth = Math.round((s / 10) * 100);
+    return `
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+        <div style="width:55px; font-size:11px; color:#94a3b8; font-family:'Courier New',monospace; flex-shrink:0;">Sem ${i+1}</div>
+        <div style="flex:1; background:rgba(255,255,255,0.05); border-radius:4px; height:10px; overflow:hidden;">
+          <div style="width:${barWidth}%; height:100%; background:linear-gradient(90deg,${barColor},${barColor}88); border-radius:4px;"></div>
+        </div>
+        <div style="width:40px; font-family:'Courier New',monospace; font-size:12px; font-weight:700; color:${barColor}; text-align:right;">${s.toFixed(2)}</div>
+      </div>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AKTU CGPA Report – ${user.name || 'Student'}</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: #030712;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    padding: 40px;
+    min-height: 100vh;
+  }
+  @media print {
+    body { padding: 20px; background: #030712 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PRINT BUTTON -->
+<div class="no-print" style="position:fixed; top:20px; right:20px; z-index:999; display:flex; gap:10px;">
+  <button onclick="window.print()" style="background:linear-gradient(135deg,#06b6d4,#8b5cf6); border:none; border-radius:10px; padding:12px 24px; color:white; font-size:14px; font-weight:700; cursor:pointer; letter-spacing:2px;">🖨️ PRINT / SAVE PDF</button>
+  <button onclick="window.close()" style="background:rgba(100,116,139,0.2); border:1px solid rgba(100,116,139,0.3); border-radius:10px; padding:12px 18px; color:#94a3b8; font-size:14px; cursor:pointer;">✕ Close</button>
+</div>
+
+<div style="max-width:900px; margin:0 auto;">
+
+  <!-- HEADER -->
+  <div style="background:linear-gradient(135deg,rgba(6,182,212,0.1),rgba(139,92,246,0.1)); border:1px solid rgba(6,182,212,0.2); border-radius:20px; padding:32px 36px; margin-bottom:28px; position:relative; overflow:hidden;">
+    <div style="position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,#06b6d4,#8b5cf6,transparent);"></div>
+
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:20px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+          <div style="width:48px; height:48px; background:linear-gradient(135deg,rgba(6,182,212,0.3),rgba(139,92,246,0.3)); border:2px solid #06b6d4; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#06b6d4; font-family:'Courier New',monospace;">AK</div>
+          <div>
+            <div style="font-family:'Courier New',monospace; font-size:18px; font-weight:900; color:#06b6d4; letter-spacing:3px; text-shadow:0 0 20px rgba(6,182,212,0.4);">AKTU CSE CGPA REPORT</div>
+            <div style="font-size:12px; color:#64748b; letter-spacing:1px; margin-top:2px;">Dr. A.P.J. Abdul Kalam Technical University</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 24px;">
+          <div><span style="font-size:10px; color:#64748b; letter-spacing:2px; text-transform:uppercase;">Student</span><br><span style="font-size:14px; font-weight:700; color:#e2e8f0;">${user.name || '–'}</span></div>
+          <div><span style="font-size:10px; color:#64748b; letter-spacing:2px; text-transform:uppercase;">Roll Number</span><br><span style="font-size:14px; font-weight:700; color:#e2e8f0; font-family:'Courier New',monospace;">${user.roll || '–'}</span></div>
+          <div><span style="font-size:10px; color:#64748b; letter-spacing:2px; text-transform:uppercase;">College</span><br><span style="font-size:13px; color:#94a3b8;">${user.college || '–'}</span></div>
+          <div><span style="font-size:10px; color:#64748b; letter-spacing:2px; text-transform:uppercase;">University</span><br><span style="font-size:13px; color:#94a3b8;">${user.university || 'AKTU'}</span></div>
+          <div><span style="font-size:10px; color:#64748b; letter-spacing:2px; text-transform:uppercase;">Email</span><br><span style="font-size:12px; color:#94a3b8;">${user.email || '–'}</span></div>
+          <div><span style="font-size:10px; color:#64748b; letter-spacing:2px; text-transform:uppercase;">Generated On</span><br><span style="font-size:12px; color:#94a3b8;">${dateStr}</span></div>
+        </div>
+      </div>
+
+      <!-- BIG CGPA -->
+      <div style="text-align:center; background:rgba(6,182,212,0.06); border:1px solid rgba(6,182,212,0.2); border-radius:16px; padding:24px 32px; flex-shrink:0;">
+        <div style="font-size:10px; color:#64748b; letter-spacing:3px; text-transform:uppercase; margin-bottom:8px;">Overall CGPA</div>
+        <div style="font-family:'Courier New',monospace; font-size:52px; font-weight:900; color:${cgpaColor}; text-shadow:0 0 30px ${cgpaColor}66; line-height:1;">${cgpa.toFixed(2)}</div>
+        <div style="font-size:11px; color:#64748b; margin-top:6px;">out of 10.00</div>
+        <div style="margin-top:12px; padding:6px 16px; background:${cgpaColor}22; border:1px solid ${cgpaColor}44; border-radius:20px; display:inline-block;">
+          <span style="font-size:12px; font-weight:700; color:${cgpaColor};">
+            ${cgpa >= 9 ? '🏆 Outstanding' : cgpa >= 8 ? '⭐ Excellent' : cgpa >= 7 ? '✅ Good' : cgpa >= 6 ? '📚 Average' : '⚠️ Needs Work'}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SGPA OVERVIEW -->
+  <div style="background:rgba(13,17,23,0.8); border:1px solid rgba(6,182,212,0.15); border-radius:16px; padding:24px 28px; margin-bottom:28px;">
+    <div style="font-family:'Courier New',monospace; font-size:11px; color:#06b6d4; letter-spacing:3px; text-transform:uppercase; margin-bottom:16px; font-weight:700;">📊 Semester-wise SGPA Performance</div>
+    ${sgpaBars || '<div style="color:#64748b;font-size:13px;">No data entered yet.</div>'}
+  </div>
+
+  <!-- GRADING LEGEND -->
+  <div style="background:rgba(13,17,23,0.8); border:1px solid rgba(6,182,212,0.15); border-radius:16px; padding:20px 28px; margin-bottom:28px;">
+    <div style="font-family:'Courier New',monospace; font-size:11px; color:#06b6d4; letter-spacing:3px; text-transform:uppercase; margin-bottom:14px; font-weight:700;">📋 Grading Scale</div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      ${[
+        {range:'90–100', g:'A+', c:'#06b6d4', pts:10},
+        {range:'80–89',  g:'A',  c:'#8b5cf6', pts:9},
+        {range:'70–79',  g:'B+', c:'#818cf8', pts:8},
+        {range:'60–69',  g:'B',  c:'#10b981', pts:7},
+        {range:'50–59',  g:'C',  c:'#f59e0b', pts:6},
+        {range:'40–49',  g:'D',  c:'#f97316', pts:5},
+        {range:'< 40',   g:'F',  c:'#ef4444', pts:0},
+      ].map(r => `
+        <div style="display:flex; align-items:center; gap:8px; background:${r.c}11; border:1px solid ${r.c}33; border-radius:8px; padding:6px 12px;">
+          <span style="font-family:'Courier New',monospace; font-size:13px; font-weight:900; color:${r.c};">${r.g}</span>
+          <span style="font-size:11px; color:#64748b;">${r.range}</span>
+          <span style="font-size:10px; color:#475569;">${r.pts}pts</span>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- DETAILED SEMESTER SECTIONS -->
+  <div style="font-family:'Courier New',monospace; font-size:11px; color:#06b6d4; letter-spacing:3px; text-transform:uppercase; margin-bottom:16px; font-weight:700;">📚 Detailed Subject-wise Report</div>
+  ${semesterSections || '<div style="color:#64748b;padding:2rem;text-align:center;">No marks entered yet.</div>'}
+
+  <!-- FOOTER -->
+  <div style="text-align:center; padding:20px; border-top:1px solid rgba(6,182,212,0.1); margin-top:10px;">
+    <div style="font-family:'Courier New',monospace; font-size:10px; color:#334155; letter-spacing:2px;">GENERATED BY AKTU CSE CGPA CALCULATOR · ${dateStr}</div>
+  </div>
+
+</div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+}
+
+
+// ========================
+// AUTO LOGIN
+// ========================
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('aktu_user');
+  if (saved) {
+    try {
+      initApp(JSON.parse(saved));
+    } catch(e) {}
+  }
+});
+</script>
+</body>
+</html>
